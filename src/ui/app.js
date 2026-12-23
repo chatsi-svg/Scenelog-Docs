@@ -320,6 +320,18 @@ function populateMockData() {
   fillRows('sr-conflict-quality', [['반복·정체', '없음'], ['유저 대행', '없음']]);
   fillRows('sr-stored-state', [['채팅방', state.chatRoom], ['활성 세계관', s.worldChars]]);
   setText('sr-prompt-preview', state.macroPreview);
+  const backlogSettingsSlot = document.getElementById('sr-backlog-settings-slot');
+  if (backlogSettingsSlot) {
+    backlogSettingsSlot.innerHTML = `
+      <div class="hundredlog-settings-block">
+        <h4>100로그 기본 설정</h4>
+        <label class="checkbox_label"><input id="hundredlog-auto-memory" type="checkbox" checked><span><strong>자동 기억 수집</strong></span></label>
+        <label class="checkbox_label"><input id="hundredlog-review-enabled" type="checkbox" checked><span><strong>답변 검수 사용</strong></span></label>
+        <label>기억 주입 개수</label>
+        <select class="text_pole"><option>관련 기억 최대 5개</option><option>관련 기억 최대 10개</option></select>
+      </div>`;
+  }
+
   const worldSelect = document.getElementById('sr-world-profile');
   if (worldSelect) {
     worldSelect.innerHTML = state.worldProfiles
