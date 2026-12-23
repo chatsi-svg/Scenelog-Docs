@@ -1,3 +1,8 @@
+.tutorial-pin[hidden],
+.tutorial-bar[hidden] {
+  display: none !important;
+}
+
 .tutorial-pin {
   position: fixed;
   z-index: 250;
@@ -60,7 +65,12 @@
 }
 
 @media (max-width: 640px) {
-  .tutorial-pin {
+  .tutorial-pin[hidden],
+.tutorial-bar[hidden] {
+  display: none !important;
+}
+
+.tutorial-pin {
     max-width: calc(100vw - 20px);
     font-size: 11px;
     padding: 5px 9px;
