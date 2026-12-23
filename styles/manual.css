@@ -36,6 +36,14 @@ body {
   flex-direction: column;
   overflow-x: hidden;
   overflow-y: auto;
+  background-image: linear-gradient(rgba(16, 18, 22, 0.58), rgba(16, 18, 22, 0.58)), url('../assets/christmas-bg.jpg');
+  background-size: auto, 380px auto;
+  background-repeat: repeat;
+  background-attachment: fixed;
+}
+
+html[data-theme="light"] body {
+  background-image: linear-gradient(rgba(245, 242, 236, 0.32), rgba(245, 242, 236, 0.32)), url('../assets/christmas-bg.jpg');
 }
 
 /* 상단 공통 매뉴얼 바 */
