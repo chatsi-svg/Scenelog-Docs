@@ -134,6 +134,56 @@ body {
   transform: translateY(1px);
 }
 
+.manual-btn.is-playing {
+  background: var(--SmartThemeQuoteColor);
+  color: #fffaf2;
+  border-color: var(--SmartThemeQuoteColor);
+}
+
+/* 상단 반짝이는 꼬마 알전구 줄 */
+.manual-garland {
+  position: relative;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 0 12px;
+  height: 18px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.manual-garland::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  border-bottom: 1.5px solid rgba(46, 63, 39, 0.45);
+  border-radius: 50%;
+}
+
+.manual-garland .bulb {
+  position: relative;
+  width: 9px;
+  height: 13px;
+  margin-top: 4px;
+  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  animation: bulbTwinkle 2.2s ease-in-out infinite;
+}
+
+.manual-garland .bulb:nth-child(2n) { animation-delay: 0.55s; }
+.manual-garland .bulb:nth-child(3n) { animation-delay: 1.1s; }
+.manual-garland .bulb.red { background: #d94b38; box-shadow: 0 0 8px rgba(217, 75, 56, 0.85); }
+.manual-garland .bulb.gold { background: #f2be49; box-shadow: 0 0 8px rgba(242, 190, 73, 0.85); }
+.manual-garland .bulb.green { background: #4a8f5d; box-shadow: 0 0 8px rgba(74, 143, 93, 0.8); }
+.manual-garland .bulb.warm { background: #fff0c2; box-shadow: 0 0 9px rgba(255, 240, 194, 0.95); }
+
+@keyframes bulbTwinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.42; transform: scale(0.92); }
+}
+
 /* 상단 히어로 소개 & 설치 안내 */
 .manual-hero {
   width: 100%;
@@ -143,6 +193,7 @@ body {
 }
 
 .manual-hero-card {
+  position: relative;
   width: min(860px, 100%);
   padding: 20px;
   border-radius: 22px;
@@ -152,6 +203,17 @@ body {
   background: var(--SmartThemeBlurTintColor);
   box-shadow: 0 14px 34px rgba(30, 42, 33, 0.18);
 }
+
+.manual-sticker {
+  position: absolute;
+  top: -10px;
+  font-size: 20px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+  pointer-events: none;
+}
+
+.manual-sticker-left { left: 14px; transform: rotate(-10deg); }
+.manual-sticker-right { right: 14px; transform: rotate(10deg); }
 
 .manual-hero-top {
   display: flex;
