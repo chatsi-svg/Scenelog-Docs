@@ -234,19 +234,36 @@ function bindFlowAndAdvanced() {
     openOriginalDialog(
       'sr-date-confirm',
       `<h3>날짜 확인</h3>
-       <p class="sr-date-sample">2026년 12월 23일 (수) · 겨울</p>
-       <p class="sr-help">현재 채팅방의 가상 기준 날짜입니다.</p>
+       <p class="sr-date-sample">감지된 롤플 날짜: 2026년 12월 23일 (수) · 겨울</p>
+       <p class="sr-help"><strong>무엇을 하는 기능인가요?</strong><br>최근 대화나 상태창(인포블럭)에서 날짜를 자동으로 읽어와 현재 롤플 날짜로 맞춥니다. 맞춘 날짜는 계절·한국 공휴일·등록한 기념일을 장면에 반영할 때 사용합니다.</p>
        <div class="sr-date-actions"><button type="button" class="menu_button" data-close-dialog>맞아요</button></div>`
     );
   });
 
-  document.getElementById('sr-occasions-manage')?.addEventListener('click', () => {
+  document.getElementById('sr-occasion-open')?.addEventListener('click', () => {
     openOriginalDialog(
       'sr-date-confirm sr-occasion-editor',
       `<h3>기념일 추가·관리</h3>
-       <div class="sr-occasion-fields"><input class="text_pole" value="첫 만남 기념일" readonly><input class="text_pole" value="매년 10월 14일" readonly></div>
+       <p class="sr-help">세계관이나 캐릭터의 기념일·일정(생일, 첫 만남, 중요 행사 등)을 등록해 두면 해당 날짜에 가까운 장면에서 자연스럽게 참고합니다.</p>
+       <div class="sr-occasion-fields"><input class="text_pole" value="첫 만남 기념일" readonly><input class="text_pole" value="10-14" readonly></div>
        <div class="sr-date-actions"><button type="button" class="menu_button" data-close-dialog>닫기</button><button type="button" class="menu_button" data-close-dialog>저장</button></div>`
     );
+  });
+
+  document.getElementById('sr-world-advanced-copy')?.addEventListener('click', () => {
+    const status = document.getElementById('sr-world-advanced-status');
+    if (status) status.textContent = '가상 예시: 세계관 제작 명령문이 복사되었습니다. 외부 AI에 세계관 설명과 함께 넣고 받은 JSON을 아래에 올리세요.';
+  });
+
+  document.getElementById('sr-world-advanced-file')?.parentElement?.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (!state.worldProfiles.some((w) => w.id === 'custom-cafe-world')) {
+      state.worldProfiles.push({ id: 'custom-cafe-world', name: '커스텀 현대 서울 (추가됨)', category: '내 세계관', entries: 24 });
+    }
+    state.worldProfile = 'custom-cafe-world';
+    const status = document.getElementById('sr-world-advanced-status');
+    if (status) status.textContent = '예시 고급 세계관 JSON을 등록했습니다! 위 [현재 세계관]에서 바로 선택할 수 있습니다.';
+    populateMockData();
   });
 }
 
