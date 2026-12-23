@@ -273,8 +273,8 @@ function populateMockData() {
     ];
     emoBox.innerHTML = emoRows
       .map(
-        (p) => `
-        <details class="sr-character-emotion-card sr-character-turn-card" open>
+        (p, pIdx) => `
+        <details class="sr-character-emotion-card sr-character-turn-card" ${pIdx === 0 ? 'open' : ''}>
           <summary class="sr-character-card-heading">${p.name} · 감정값</summary>
           <div class="sr-character-card-body">
             ${p.bars
@@ -318,7 +318,7 @@ function populateMockData() {
     charBox.innerHTML = people
       .map(
         (p) => `
-        <details class="sr-character-turn-card" open>
+        <details class="sr-character-turn-card">
           <summary class="sr-character-card-heading"><span>${p.name} <small>${p.kind} · 주입문 준비됨</small></span></summary>
           <div class="sr-character-card-body">
             ${p.records
