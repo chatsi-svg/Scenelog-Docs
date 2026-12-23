@@ -6,6 +6,7 @@ import { injectHelpButtons } from '../help/help-injector.js';
 import { HELP_TOPICS } from '../../data/help/help-topics.js';
 import { TUTORIALS } from '../../data/tutorials/tutorials.js';
 import { createTutorialEngine } from '../tutorial/tutorial-engine.js';
+import { createChristmasBgm } from './christmas-bgm.js';
 
 const escapeHtml = (v) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const optionsHtml = (entries, selected) => {
@@ -817,6 +818,15 @@ function openInfoModal(title, html) {
   infoModal.showModal();
   document.getElementById('manual-modal-close')?.addEventListener('click', () => infoModal.close());
 }
+
+const bgm = createChristmasBgm();
+document.getElementById('manual-bgm-btn')?.addEventListener('click', (e) => {
+  const on = bgm.toggle();
+  const btn = e.currentTarget;
+  btn.classList.toggle('is-playing', on);
+  const label = btn.querySelector('span');
+  if (label) label.textContent = on ? '재생중' : '캐롤';
+});
 
 document.getElementById('manual-reset-btn')?.addEventListener('click', () => {
   state = createInitialMockState();
