@@ -205,17 +205,39 @@ function populateMockData() {
 
   const emoBox = document.getElementById('sr-character-emotion-results');
   if (emoBox) {
-    emoBox.innerHTML = state.judgment.emotions
-      .map((e, idx) => `
-        <div class="manual-emo-card">
-          <strong>${e.name}</strong> <span class="sr-help">· ${e.state}</span>
-          <div class="manual-emo-grid">
-            <div class="manual-emo-pill"><span>신뢰</span><strong>${idx === 0 ? '+2' : '+1'}</strong></div>
-            <div class="manual-emo-pill"><span>친밀</span><strong>${idx === 0 ? '+1' : '+2'}</strong></div>
-            <div class="manual-emo-pill"><span>긴장</span><strong>${idx === 0 ? '0' : '+1'}</strong></div>
+    const shift = judgeRunCount % 2 === 1 ? 5 : 0;
+    const emoRows = [
+      {
+        name: '김그남',
+        bars: [['호감', 68 + shift], ['신뢰', 72 + shift], ['긴장', 24], ['분노', 5]],
+        note: '약속 장소에 먼저 와서 김챗시의 말을 기다리고 있다.',
+      },
+      {
+        name: '김챗시',
+        bars: [['호감', 70 + shift], ['신뢰', 65 + shift], ['긴장', 42], ['분노', 0]],
+        note: '이전 약속 이후 오랜만에 마주 앉아 조심스럽게 말을 꺼낸다.',
+      },
+    ];
+    emoBox.innerHTML = emoRows
+      .map(
+        (p) => `
+        <details class="sr-character-emotion-card sr-character-turn-card" open>
+          <summary class="sr-character-card-heading">${p.name} · 감정값</summary>
+          <div class="sr-character-card-body">
+            ${p.bars
+              .map(
+                ([label, val]) => `
+              <div class="sr-emotion-row">
+                <span>${label}</span>
+                <div class="sr-emotion-track"><span style="width:${val}%"></span></div>
+                <strong>${val}%</strong>
+              </div>`
+              )
+              .join('')}
+            <p class="sr-help">${p.note}</p>
           </div>
-          <div class="sr-help" style="margin-top:5px;">${e.detail}</div>
-        </div>`)
+        </details>`
+      )
       .join('');
   }
 
@@ -233,7 +255,7 @@ function populateMockData() {
   const worldBox = document.getElementById('sr-world-turn-results');
   if (worldBox) {
     worldBox.innerHTML = state.worldEntries
-      .map((w) => `<div style="margin-bottom:6px;"><strong>[${w.status}] ${w.title}</strong><div class="sr-help">${w.ko}</div></div>`)
+      .map((w) => `<div class="sr-decision-row"><span>${w.id} · ${w.title}</span><strong>${w.status}</strong></div>`)
       .join('');
   }
 
@@ -241,10 +263,23 @@ function populateMockData() {
   if (charBox) {
     const people = [state.characters.character, state.characters.persona, ...state.characters.npcs];
     charBox.innerHTML = people
-      .map((p) => {
-        const lines = p.records.map((r) => `<li>${r.selected ? '✅' : '▫️'} [${r.type}] ${r.ko}</li>`).join('');
-        return `<div style="margin-bottom:8px;"><strong>${p.name}</strong> <span class="sr-help">(${p.kind})</span><ul style="margin:4px 0 0 18px;padding:0;">${lines}</ul></div>`;
-      })
+      .map(
+        (p) => `
+        <details class="sr-character-turn-card" open>
+          <summary class="sr-character-card-heading"><span>${p.name} <small>${p.kind} · 주입문 준비됨</small></span></summary>
+          <div class="sr-character-card-body">
+            ${p.records
+              .map(
+                (r, idx) => `
+              <div class="sr-decision-row">
+                <span>엔트리 ${idx + 1} · ${r.type}</span>
+                <strong>${r.selected ? '선택' : '제외'} · ${r.ko}</strong>
+              </div>`
+              )
+              .join('')}
+          </div>
+        </details>`
+      )
       .join('');
   }
 
