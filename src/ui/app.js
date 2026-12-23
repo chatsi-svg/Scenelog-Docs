@@ -56,16 +56,21 @@ function injectHeaderEnhancements() {
     callout.innerHTML = '<strong>모델별 보정(잼 / 긂 / 끔)</strong> · <strong>잼</strong>: 집통소 억누르기 · <strong>긂</strong>: 긍정편향 누르기 · <strong>끔</strong>: 보정 없음';
     header.insertAdjacentElement('afterend', callout);
   }
-  const embBtn = document.getElementById('sr-embedding-status');
+  const embBtn = document.getElementById('sr-embedding-rebuild');
   if (embBtn && !document.getElementById('sr-embedding-run-mock')) {
     const runBtn = document.createElement('button');
     runBtn.id = 'sr-embedding-run-mock';
     runBtn.type = 'button';
     runBtn.className = 'sr-icon-button sr-embedding-button';
-    runBtn.title = '임베딩 실행';
+    runBtn.title = '실행 화면 열기';
     runBtn.textContent = '실행';
     runBtn.addEventListener('click', () => {
-      openInfoModal('임베딩 실행 (가상)', '<p>현재 채팅방의 세계관(<strong>현대 한국</strong>)과 인물 파일(<strong>김그남·김챗시·박조연</strong>) 임베딩을 최신 상태로 확인했습니다.</p>');
+      const statusPanel = document.getElementById('sr-current-status-panel');
+      if (!statusPanel) return;
+      statusPanel.hidden = !statusPanel.hidden;
+      if (!statusPanel.hidden) {
+        statusPanel.innerHTML = `<div class="sr-summary-card"><strong>실행 화면 · 현재 상태 (가상 예시)</strong><p class="sr-help">채팅방: ${state.chatRoom} · 장면: ${state.sceneSummary}</p><div class="sr-decision-row"><span>Jev 판독</span><strong>완료 (가상)</strong></div><div class="sr-decision-row"><span>임베딩</span><strong>현대 한국 (18개) · 인물 (6개) 준비됨</strong></div><div class="sr-decision-row"><span>설명</span><strong>실제 확장에서는 현재 턴의 판독·주입 실행 흐름과 오류 여부를 이 아래 영역에서 바로 확인합니다.</strong></div></div>`;
+      }
     });
     embBtn.insertAdjacentElement('afterend', runBtn);
   }
@@ -151,14 +156,32 @@ function bindWorkspaceAndTabs() {
 }
 
 function bindHeaderActions() {
-  const statusBtn = document.getElementById('sr-status-dot');
+  const statusBtn = document.getElementById('sr-current-status');
   const statusPanel = document.getElementById('sr-current-status-panel');
   statusBtn?.addEventListener('click', () => {
     if (!statusPanel) return;
     statusPanel.hidden = !statusPanel.hidden;
+    statusBtn.setAttribute('aria-expanded', String(!statusPanel.hidden));
     if (!statusPanel.hidden) {
-      statusPanel.innerHTML = `<div class="sr-summary-card"><strong>현재 가상 상태</strong><p class="sr-help">채팅방: ${state.chatRoom} · 장면: ${state.sceneSummary}</p></div>`;
+      statusPanel.innerHTML = `<div class="sr-summary-card"><strong>현재 상태 · 실행 확인</strong><p class="sr-help">채팅방: ${state.chatRoom} · 장면: ${state.sceneSummary}</p><div class="sr-decision-row"><span>판독 상태</span><strong>${state.judgment.statusText}</strong></div><div class="sr-decision-row"><span>설명</span><strong>상단 상태 점이나 [실행] 버튼을 누르면 현재 판독·주입 실행 상태가 아래에 펼쳐집니다.</strong></div></div>`;
     }
+  });
+
+  document.getElementById('sr-embedding-rebuild')?.addEventListener('click', () => {
+    openStoryDialog(
+      '임베딩 재시도 / 현황',
+      `<p><strong>무슨 버튼인가요?</strong><br>세계관과 인물 파일에서 누락되거나 실패한 임베딩만 골라 다시 생성하는 버튼입니다.</p>
+       <div class="sr-decision-row"><span>세계관</span><strong>현대 한국 (18개) · 완료</strong></div>
+       <div class="sr-decision-row"><span>인물</span><strong>김그남·김챗시·박조연 · 완료</strong></div>`
+    );
+  });
+
+  document.getElementById('sr-copy-debug')?.addEventListener('click', () => {
+    openStoryDialog(
+      '전체 진단 로그 복사',
+      `<p><strong>무슨 버튼인가요?</strong><br>확장이 정상 작동하지 않거나 판독 오류가 날 때, 원인 파악용 진단 로그를 클립보드에 복사하는 버튼입니다.</p>
+       <pre style="white-space:pre-wrap;font-size:11.5px;">{"version":"1.2.21","room":"${state.chatRoom}","status":"prepared"}</pre>`
+    );
   });
 
   const behaviorBtns = [...dialog.querySelectorAll('[data-sr-behavior]')];
@@ -444,9 +467,13 @@ function renderStoredCharacters() {
 }
 
 function bindCharacterEditor() {
+  const modalWrap = document.getElementById('sr-character-modal');
   const editor = document.getElementById('sr-character-editor');
   const titleEl = document.getElementById('sr-character-editor-title');
-  const closeBtn = document.getElementById('sr-character-editor-close');
+  const closeBtn = document.getElementById('sr-character-editor-cancel');
+  const sheetStep = document.getElementById('sr-character-sheet-step');
+  const npcStep = document.getElementById('sr-character-npc-step');
+  const importModes = document.getElementById('sr-character-import-modes');
   const copyBtn = document.getElementById('sr-character-copy-prompt');
   const copyNote = document.getElementById('sr-character-copy-note');
   const uploadBtn = document.getElementById('sr-character-import-file-button');
@@ -454,22 +481,35 @@ function bindCharacterEditor() {
   const importName = document.getElementById('sr-character-import-name');
   const importStatus = document.getElementById('sr-character-import-status');
   const saveBtn = document.getElementById('sr-character-import');
-  if (!editor) return;
+  if (!editor || !modalWrap) return;
 
   let editingKind = 'character';
   const openEditor = (kind, label) => {
     editingKind = kind;
     if (titleEl) titleEl.textContent = `${label} 추가`;
+    if (importModes) importModes.hidden = kind !== 'character';
+    if (sheetStep) sheetStep.hidden = kind === 'npc';
+    if (npcStep) npcStep.hidden = kind !== 'npc';
+    modalWrap.hidden = false;
     editor.hidden = false;
     if (importName) importName.value = kind === 'npc' ? '이서연' : kind === 'persona' ? '김챗시' : '새 캐릭터';
     if (fileSummary) fileSummary.textContent = '선택한 파일 없음 · .json';
     if (importStatus) importStatus.textContent = '명령문을 복사한 뒤 JSON을 업로드하고 마지막 버튼으로 저장하세요.';
   };
+  const closeEditor = () => {
+    editor.hidden = true;
+    modalWrap.hidden = true;
+  };
 
   document.getElementById('sr-character-new')?.addEventListener('click', () => openEditor('character', '캐릭터'));
   document.getElementById('sr-persona-new')?.addEventListener('click', () => openEditor('persona', '페르소나'));
   document.getElementById('sr-npc-sheet-new')?.addEventListener('click', () => openEditor('npc', 'NPC'));
-  closeBtn?.addEventListener('click', () => { editor.hidden = true; });
+  closeBtn?.addEventListener('click', closeEditor);
+
+  document.getElementById('sr-character-read-sheet')?.addEventListener('click', () => {
+    const sum = document.getElementById('sr-character-sheet-summary');
+    if (sum) sum.textContent = `${importName?.value || '김그남'} 시트를 가상으로 불러왔습니다.`;
+  });
 
   copyBtn?.addEventListener('click', () => {
     if (copyNote) copyNote.textContent = '가상 예시: 분석 명령문이 클립보드에 복사되었습니다. 외부 AI에서 JSON을 받아 3단계에 올리세요.';
@@ -492,7 +532,7 @@ function bindCharacterEditor() {
       state.characters.npcs.push(newEntry);
     }
     activeRecordKind = editingKind;
-    editor.hidden = true;
+    closeEditor();
     renderStoredCharacters();
     populateMockData();
   });
