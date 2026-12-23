@@ -25,7 +25,7 @@ html[data-theme="light"] {
 html, body {
   margin: 0;
   padding: 0;
-  height: 100%;
+  min-height: 100%;
   background: var(--manual-bg);
   color: var(--SmartThemeBodyColor);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
@@ -34,11 +34,14 @@ html, body {
 body {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 /* 상단 공통 매뉴얼 바 */
 .manual-topbar {
+  position: sticky;
+  top: 0;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -106,13 +109,12 @@ body {
 
 /* 중앙 확장 스테이지 */
 .manual-stage {
-  flex: 1 1 0;
-  min-height: 0;
+  flex: 1 0 auto;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 12px;
-  overflow: hidden;
+  padding: 12px 12px 48px;
+  overflow: visible;
 }
 
 #scene-reader-dialog.sr-dialog-host {
@@ -120,9 +122,9 @@ body {
   inset: auto;
   margin: 0;
   width: min(860px, 100%);
-  height: min(860px, 100%);
+  height: auto;
   max-width: 100%;
-  max-height: 100%;
+  max-height: none;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--SmartThemeBorderColor);
@@ -130,7 +132,16 @@ body {
   background: var(--SmartThemeBlurTintColor);
   color: var(--SmartThemeBodyColor);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-  overflow: hidden;
+  overflow: visible;
+}
+
+#scene-reader-dialog .sr-main,
+#scene-reader-dialog .sr-workspace-scene-panel,
+#scene-reader-dialog .sr-tab-panel {
+  flex: none;
+  height: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 #scene-reader-dialog .menu_button {
