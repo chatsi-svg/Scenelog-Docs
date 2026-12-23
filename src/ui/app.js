@@ -208,11 +208,22 @@ function bindFlowAndAdvanced() {
   }
 
   document.getElementById('sr-season-date-check')?.addEventListener('click', () => {
-    openInfoModal('날짜 확인 (가상 예시)', '<p>현재 가상 장면 날짜: <strong>2026년 12월 23일 (수)</strong><br>계절: 겨울 · 특별한 공휴일 없음</p>');
+    openOriginalDialog(
+      'sr-date-confirm',
+      `<h3>날짜 확인</h3>
+       <p class="sr-date-sample">2026년 12월 23일 (수) · 겨울</p>
+       <p class="sr-help">현재 채팅방의 가상 기준 날짜입니다.</p>
+       <div class="sr-date-actions"><button type="button" class="menu_button" data-close-dialog>맞아요</button></div>`
+    );
   });
 
   document.getElementById('sr-occasions-manage')?.addEventListener('click', () => {
-    openInfoModal('기념일 추가·관리 (가상 예시)', '<p>예시 기념일: <strong>첫 만남 기념일</strong> (매년 10월 14일)</p><p class="sr-help">실제 확장에서는 여기서 기념일이나 일정을 추가·수정할 수 있습니다.</p>');
+    openOriginalDialog(
+      'sr-date-confirm sr-occasion-editor',
+      `<h3>기념일 추가·관리</h3>
+       <div class="sr-occasion-fields"><input class="text_pole" value="첫 만남 기념일" readonly><input class="text_pole" value="매년 10월 14일" readonly></div>
+       <div class="sr-date-actions"><button type="button" class="menu_button" data-close-dialog>닫기</button><button type="button" class="menu_button" data-close-dialog>저장</button></div>`
+    );
   });
 }
 
@@ -388,27 +399,46 @@ function renderStoredCharacters() {
       </div>`)
     .join('');
 
+  const openCharPreview = (p, tab = 'record') => {
+    const modal = document.getElementById('sr-character-preview');
+    const title = document.getElementById('sr-character-preview-title');
+    const srcTab = document.getElementById('sr-character-preview-source-tab');
+    const recTab = document.getElementById('sr-character-preview-record-tab');
+    const srcBody = document.getElementById('sr-character-preview-source');
+    const recBody = document.getElementById('sr-character-analysis-result');
+    const closeBtn = document.getElementById('sr-character-record-close');
+    if (!modal) return;
+    if (title) title.textContent = `${p.name} (${p.kind})`;
+    if (srcBody) srcBody.innerHTML = `<pre style="white-space:pre-wrap;font-size:12px;">${escapeHtml(JSON.stringify(p, null, 2))}</pre>`;
+    if (recBody) recBody.innerHTML = p.records.map((r) => `<div class="sr-decision-row"><span>${r.type}</span><strong>${r.ko}</strong></div>`).join('');
+    const showTab = (t) => {
+      if (srcBody) srcBody.hidden = t !== 'source';
+      if (recBody) recBody.hidden = t !== 'record';
+      srcTab?.classList.toggle('active', t === 'source');
+      recTab?.classList.toggle('active', t === 'record');
+    };
+    showTab(tab);
+    if (srcTab) srcTab.onclick = () => showTab('source');
+    if (recTab) recTab.onclick = () => showTab('record');
+    if (closeBtn) closeBtn.onclick = () => { modal.hidden = true; };
+    modal.hidden = false;
+  };
+
   host.querySelectorAll('[data-char-view]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const p = list[Number(btn.dataset.charView)];
-      openInfoModal(`${p.name} 기록 보기`, `<ul>${p.records.map((r) => `<li>[${r.type}] ${r.ko}</li>`).join('')}</ul>`);
-    });
+    btn.addEventListener('click', () => openCharPreview(list[Number(btn.dataset.charView)], 'record'));
   });
   host.querySelectorAll('[data-char-json]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const p = list[Number(btn.dataset.charJson)];
-      openInfoModal(`${p.name} JSON`, `<pre style="white-space:pre-wrap;font-size:12px;">${escapeHtml(JSON.stringify(p, null, 2))}</pre>`);
-    });
+    btn.addEventListener('click', () => openCharPreview(list[Number(btn.dataset.charJson)], 'source'));
   });
   host.querySelectorAll('[data-char-apply]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const p = list[Number(btn.dataset.charApply)];
-      openInfoModal('적용 완료 (가상)', `<p><strong>${p.name}</strong> 파일이 현재 채팅방에 적용되었습니다.</p>`);
+      openStoryDialog('적용 완료 (가상)', `<p><strong>${p.name}</strong> 파일이 현재 채팅방에 적용되었습니다.</p>`);
     });
   });
   host.querySelectorAll('[data-char-del]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      openInfoModal('삭제 안내 (가상)', '<p>매뉴얼 체험 중에는 상단 [초기화] 버튼으로 언제든 예시 인물을 복구할 수 있습니다.</p>');
+      openStoryDialog('삭제 안내 (가상)', '<p>매뉴얼 체험 중에는 상단 [초기화] 버튼으로 언제든 예시 인물을 복구할 수 있습니다.</p>');
     });
   });
 }
@@ -469,22 +499,50 @@ function bindCharacterEditor() {
 }
 
 function bindMockPopups() {
+  document.getElementById('sr-preset-position')?.addEventListener('click', () => {
+    openOriginalDialog(
+      'sr-position-dialog',
+      `<div class="sr-world-editor-head"><strong>프리셋 배치 위치 설정</strong><button type="button" class="sr-icon-button" data-close-dialog aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>
+       <p class="sr-help">SillyTavern 프리셋 내 씬판독기·세계관·인물·100로그 매크로 배치 위치를 정합니다.</p>
+       <div class="sr-decision-row"><span>씬판독기</span><strong>기본 위치 (시스템 프롬프트 뒤)</strong></div>
+       <div class="sr-decision-row"><span>세계관·인물</span><strong>전용 매크로 슬롯</strong></div>`,
+      'sr-position-dialog'
+    );
+  });
+
   const modalTriggers = [
     ['sr-macro-preview', '매크로 미리보기 (가상 예시)', `<pre style="white-space:pre-wrap;font-size:12px;">${escapeHtml(state.macroPreview)}</pre>`],
-    ['sr-preset-position', '프리셋 배치 위치 설정', '<p>실제 확장에서는 SillyTavern 프리셋 내 어느 위치에 씬판독기·세계관·인물·100로그 매크로를 배치할지 선택합니다.</p>'],
     ['sr-embedding-status', '임베딩 현황 (가상 예시)', '<p>현재 파일: <strong>현대 한국 (18개)</strong>, <strong>김그남 (3개)</strong>, <strong>김챗시 (2개)</strong> 임베딩 완료.</p>'],
     ['sr-shared-storage', '공용 저장소 관리', '<p>다른 채팅방과 공유되는 세계관·인물 파일 목록을 확인하고 관리하는 창입니다.</p>'],
     ['sr-room-cleanup', '채팅방 정리', '<p>더 이상 사용하지 않는 채팅방의 씬로그 저장 데이터를 정리하는 창입니다.</p>'],
   ];
 
   modalTriggers.forEach(([id, title, body]) => {
-    document.getElementById(id)?.addEventListener('click', () => openInfoModal(title, body));
+    document.getElementById(id)?.addEventListener('click', () => openStoryDialog(title, body));
   });
 
   bindCharacterEditor();
 }
 
-function openInfoModal(title, html) {
+function openOriginalDialog(className, html, id = '') {
+  const modal = document.createElement('dialog');
+  if (id) modal.id = id;
+  modal.className = className;
+  modal.innerHTML = html;
+  document.body.appendChild(modal);
+  modal.addEventListener('close', () => modal.remove());
+  modal.querySelector('[data-close-dialog]')?.addEventListener('click', () => modal.close());
+  modal.showModal();
+  return modal;
+}
+
+function openStoryDialog(title, bodyHtml) {
+  return openOriginalDialog(
+    'sr-story-dialog',
+    `<div class="sr-world-editor-head"><strong>${title}</strong><button type="button" class="sr-icon-button" data-close-dialog aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>
+     <div class="sr-story-body">${bodyHtml}</div>`
+  );
+}
   if (!infoModal) return;
   infoModal.innerHTML = `
     <div class="manual-modal-head">
