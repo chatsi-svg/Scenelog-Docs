@@ -543,6 +543,7 @@ function openStoryDialog(title, bodyHtml) {
      <div class="sr-story-body">${bodyHtml}</div>`
   );
 }
+function openInfoModal(title, html) {
   if (!infoModal) return;
   infoModal.innerHTML = `
     <div class="manual-modal-head">
