@@ -514,8 +514,21 @@ function bindCharacterEditor() {
     if (importName) importName.value = kind === 'npc' ? '이서연' : kind === 'persona' ? '김챗시' : '새 캐릭터';
     if (fileSummary) fileSummary.textContent = '선택한 파일 없음 · .json';
     if (importStatus) importStatus.textContent = '명령문을 복사한 뒤 JSON을 업로드하고 마지막 버튼으로 저장하세요.';
+    setTimeout(() => {
+      tutorialEngine.start({
+        id: `char-add-${kind}`,
+        title: `${label} 추가 따라하기`,
+        steps: [
+          { selector: kind === 'npc' ? '#sr-character-npc-template' : '#sr-character-read-sheet', hint: kind === 'npc' ? 'NPC 서식을 복사하세요.' : '먼저 현재 시트를 가져오세요.' },
+          { selector: '#sr-character-copy-prompt', hint: '분석 명령문을 복사해 AI에게 JSON을 받으세요.' },
+          { selector: '#sr-character-import-file-button', hint: '완성한 JSON 파일을 업로드하세요.' },
+          { selector: '#sr-character-import', hint: '마지막으로 저장·적용을 누르면 완료됩니다.' },
+        ],
+      });
+    }, 80);
   };
   const closeEditor = () => {
+    tutorialEngine.stop(false);
     editor.hidden = true;
     modalWrap.hidden = true;
   };
@@ -630,7 +643,7 @@ document.getElementById('manual-reset-btn')?.addEventListener('click', () => {
 
 const tutorialEngine = createTutorialEngine({
   root: dialog,
-  onFinish: (finished) => openInfoModal('가이드 완료', `<p><strong>${finished.title}</strong> 가이드를 마쳤습니다. 이제 화면을 자유롭게 탐색해 보세요!</p>`),
+  onFinish: (finished) => openStoryDialog('가이드 완료', `<p><strong>${finished.title}</strong> 가이드를 마쳤습니다. 이제 화면을 자유롭게 탐색해 보세요!</p>`),
 });
 
 document.getElementById('manual-changelog-btn')?.addEventListener('click', async () => {

@@ -1,6 +1,6 @@
 .tutorial-pin {
   position: fixed;
-  z-index: 90;
+  z-index: 250;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -30,7 +30,7 @@
   left: 50%;
   bottom: 14px;
   transform: translateX(-50%);
-  z-index: 95;
+  z-index: 260;
   display: flex;
   align-items: center;
   gap: 10px;
