@@ -277,9 +277,19 @@ body {
   cursor: pointer;
 }
 
+#scene-reader-dialog .sr-character-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+}
+
 dialog.sr-date-confirm,
 dialog.sr-story-dialog,
 dialog#sr-position-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 200;
   background: var(--SmartThemeBlurTintColor);
   color: var(--SmartThemeBodyColor);
   border: 1px solid var(--SmartThemeBorderColor);
