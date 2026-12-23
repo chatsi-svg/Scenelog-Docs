@@ -852,20 +852,23 @@ document.getElementById('manual-changelog-btn')?.addEventListener('click', async
     ]);
     const extVer = extRes.ok ? (await extRes.json()).version : '확인 불가';
     const plgVer = plgRes.ok ? (await plgRes.json()).version : '확인 불가';
-    let latestSection = '';
+    let heading = '';
+    let bullets = [];
     if (logRes.ok) {
       const md = await logRes.text();
       const blocks = md.split(/\n(?=##\s)/);
-      const first = blocks.find((b) => b.trim().startsWith('## ')) || md.slice(0, 900);
-      latestSection = first.trim().slice(0, 1000);
+      const first = (blocks.find((b) => b.trim().startsWith('## ')) || '').trim();
+      const lines = first.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      heading = (lines[0] || '').replace(/^##\s*/, '');
+      bullets = lines.slice(1).map((l) => l.replace(/^[-*]\s*/, '')).slice(0, 10);
     }
     openInfoModal(
       '최신 버전 및 업데이트 내역',
-      `<div class="sr-summary-card">
-        <div><strong>현재 확장 최신 버전:</strong> v${escapeHtml(extVer)}</div>
-        <div><strong>현재 서버 플러그인 최신 버전:</strong> v${escapeHtml(plgVer)}</div>
+      `<div class="manual-ver-pills">
+        <div class="manual-ver-pill"><span>확장 최신 버전</span><strong>v${escapeHtml(extVer)}</strong></div>
+        <div class="manual-ver-pill"><span>서버 플러그인</span><strong>v${escapeHtml(plgVer)}</strong></div>
       </div>
-      ${latestSection ? `<pre style="white-space:pre-wrap;font-size:12px;line-height:1.55;">${escapeHtml(latestSection)}</pre>` : '<p class="sr-help">CHANGELOG를 불러오지 못했습니다.</p>'}`
+      ${heading ? `<div class="sr-summary-card"><strong>${escapeHtml(heading)}</strong><ul class="manual-changelog-list">${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>` : '<p class="sr-help">변경 내역을 불러오지 못했습니다.</p>'}`
     );
   } catch {
     openInfoModal(
