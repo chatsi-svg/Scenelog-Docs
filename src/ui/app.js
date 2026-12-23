@@ -492,6 +492,18 @@ document.getElementById('manual-changelog-btn')?.addEventListener('click', () =>
   );
 });
 
+document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const text = document.getElementById(btn.dataset.copyTarget)?.textContent?.trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = '복사됨';
+      setTimeout(() => { btn.textContent = '복사'; }, 1500);
+    } catch { /* ignore */ }
+  });
+});
+
 document.getElementById('manual-copy-repo')?.addEventListener('click', async () => {
   const url = document.getElementById('manual-repo-url')?.textContent?.trim();
   if (!url) return;

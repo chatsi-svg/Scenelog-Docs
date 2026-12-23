@@ -56,8 +56,18 @@
           </div>
         </div>
         <div class="manual-install-box">
-          <strong>2. 서버 플러그인 설치</strong>
-          <p>확장 설치 후 <b>씬로그 설정 → 서버 플러그인 설치/업데이트</b>를 진행하고 <b>SillyTavern을 재시작</b>하면 임베딩·저장소·Jev 연결이 활성화됩니다.</p>
+          <strong>2. 서버 플러그인 처음 설치 (터미널)</strong>
+          <p>실행 중인 SillyTavern을 끄고 <b>SillyTavern 설치 폴더</b>로 이동한 뒤 아래 명령어를 실행하세요. <b>한 번 설치한 뒤에는 확장 설정 안에서 바로 업데이트할 수 있습니다.</b></p>
+          <div style="margin-top:6px;font-size:11.5px;opacity:.85;"><b>Termux / Linux / macOS</b></div>
+          <div class="manual-copy-row">
+            <code id="manual-cmd-unix">curl -fL "https://raw.githubusercontent.com/chatsi-svg/Scenelog/main/downloads/update-scene-reader-plugin.cjs" -o "${TMPDIR:-/tmp}/scene-reader-update.cjs" && node "${TMPDIR:-/tmp}/scene-reader-update.cjs"</code>
+            <button type="button" class="manual-btn" data-copy-target="manual-cmd-unix">복사</button>
+          </div>
+          <div style="margin-top:6px;font-size:11.5px;opacity:.85;"><b>Windows (PowerShell)</b></div>
+          <div class="manual-copy-row">
+            <code id="manual-cmd-win">curl.exe -fL "https://raw.githubusercontent.com/chatsi-svg/Scenelog/main/downloads/update-scene-reader-plugin.cjs" -o "$env:TEMP\scene-reader-update.cjs"; node "$env:TEMP\scene-reader-update.cjs"</code>
+            <button type="button" class="manual-btn" data-copy-target="manual-cmd-win">복사</button>
+          </div>
         </div>
       </div>
     </div>
