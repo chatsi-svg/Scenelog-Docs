@@ -61,8 +61,6 @@ const INLINE_NOTES = [
   ['#sr-negative-priority', '<strong>부정 편향 최우선</strong> · 갈등/적대 지침이 다른 일반 지침보다 우선 적용됩니다.'],
   ['#sr-fight-sustain', '<strong>싸움 유지</strong> · 갈등이 한두 마디로 쉽게 풀리지 않고 이어지게 합니다.'],
   ['#sr-world-hostility', '<strong>세계 적대성</strong> · 세상이 유저에게 호의적이지 않고 냉정하게 반응합니다.'],
-  ['#sr-character-selection-mode', '<strong>관련성</strong> · 엄격(확실한 근거만) / 균형(감정·관계까지) / 풍부(폭넓게 반영)'],
-  ['#sr-character-volume', '<strong>주입량</strong> · 한 번에 AI에게 전달할 인물 기록의 최대 글자 수입니다.'],
 ];
 
 export function injectHelpButtons(root) {
