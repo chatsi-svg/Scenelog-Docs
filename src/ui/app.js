@@ -172,8 +172,25 @@ function bindHeaderActions() {
 
   document.getElementById('sr-run')?.addEventListener('click', () => {
     judgeRunCount += 1;
-    state.judgment.statusText = `가상 판독 완료 (${judgeRunCount}회 갱신) · 주입 준비`;
-    state.judgment.emotions[0].state = judgeRunCount % 2 === 1 ? '차분함 · 관심 (신뢰 +2)' : '차분함 · 관심 (신뢰 +1)';
+    const dev = document.getElementById('sr-development-style')?.value || 'balanced';
+    const worldDir = document.getElementById('sr-world-direction')?.value || 'natural';
+    const relDir = document.getElementById('sr-relationship-direction')?.value || 'dynamic';
+    const agency = Boolean(document.getElementById('sr-world-agency')?.checked);
+    const adv = Boolean(document.getElementById('sr-advanced-enabled')?.checked);
+
+    const focusMap = { static: '대화·감정 중심 응답', balanced: '대화·행동 균형 응답', dynamic: '행동·사건 중심 응답' };
+    const relMap = { dynamic: '상황에 따라 조금 가까워짐', positive: '호의적 · 신뢰 상승', hostile: '경계 · 거리 유지' };
+    const worldLabel = { natural: '자연스럽게', positive: '긍정적', hostile: '적대적' }[worldDir] || '자연스럽게';
+
+    state.judgment.statusText = `가상 판독 완료 (${judgeRunCount}회) · ${worldLabel} / ${dev}`;
+    state.judgment.summary = {
+      sceneState: adv ? '고급 사건 후보 활성' : '활발히 진행 중',
+      relationship: relMap[relDir] || '조금 가까워짐',
+      primaryFocus: focusMap[dev] || '현재 대화·행동에 직접 응답',
+      eventRoute: adv ? '장르 사건 추첨 대기' : '새 사건 없음',
+      npcRoute: agency ? '주변 인물 자율 활동 반영' : '미적용 (김챗시·김그남 중심)',
+      worldChars: `현대 한국 (${worldLabel}) · 카페 선택`,
+    };
     populateMockData();
   });
 }
