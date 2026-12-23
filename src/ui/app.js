@@ -818,16 +818,9 @@ function openInfoModal(title, html) {
   document.getElementById('manual-modal-close')?.addEventListener('click', () => infoModal.close());
 }
 
-document.getElementById('manual-theme-btn')?.addEventListener('click', () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  state.theme = next;
-});
-
 document.getElementById('manual-reset-btn')?.addEventListener('click', () => {
   state = createInitialMockState();
   judgeRunCount = 0;
-  document.documentElement.dataset.theme = state.theme;
   renderDialog();
 });
 

@@ -1,23 +1,28 @@
-/* SillyTavern 테마 변수 독립 매핑 */
-:root,
-html[data-theme="dark"] {
-  --SmartThemeBodyColor: #e8e6e3;
-  --SmartThemeEmColor: #b8b3aa;
-  --SmartThemeQuoteColor: #e5a93c;
-  --SmartThemeBorderColor: rgba(255, 255, 255, 0.14);
-  --SmartThemeBlurTintColor: #1f2128;
-  --manual-bg: #131419;
-  --manual-topbar-bg: #1a1c23;
+/* 부산단디명조 웹폰트 (기본 400 / 볼드 700) */
+@font-face {
+  font-family: 'BusanDandiMyeongjo';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/부산단디명조M.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BusanDandiMyeongjo';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/부산단디명조B.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
 }
 
-html[data-theme="light"] {
-  --SmartThemeBodyColor: #2c2925;
-  --SmartThemeEmColor: #6b655e;
-  --SmartThemeQuoteColor: #9e6514;
-  --SmartThemeBorderColor: rgba(44, 41, 37, 0.16);
-  --SmartThemeBlurTintColor: #f5f2ec;
-  --manual-bg: #e7e2d9;
-  --manual-topbar-bg: #f8f5ef;
+/* 크리스마스 트리·세이지 배경에 맞춘 단일 UI 테마 */
+:root {
+  --SmartThemeBodyColor: #242e26;
+  --SmartThemeEmColor: #536357;
+  --SmartThemeQuoteColor: #a33b2b;
+  --SmartThemeBorderColor: rgba(46, 63, 39, 0.2);
+  --SmartThemeBlurTintColor: rgba(247, 243, 234, 0.95);
+  --manual-bg: #7f9288;
+  --manual-topbar-bg: rgba(244, 239, 228, 0.96);
 }
 
 * { box-sizing: border-box; }
@@ -28,7 +33,16 @@ html, body {
   min-height: 100%;
   background: var(--manual-bg);
   color: var(--SmartThemeBodyColor);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-family: 'BusanDandiMyeongjo', serif;
+  font-weight: 400;
+}
+
+button, input, select, textarea {
+  font-family: 'BusanDandiMyeongjo', serif;
+}
+
+strong, b, h1, h2, h3, h4 {
+  font-weight: 700;
 }
 
 body {
@@ -36,14 +50,10 @@ body {
   flex-direction: column;
   overflow-x: hidden;
   overflow-y: auto;
-  background-image: linear-gradient(rgba(16, 18, 22, 0.58), rgba(16, 18, 22, 0.58)), url('../assets/christmas-bg.jpg');
+  background-image: linear-gradient(rgba(245, 242, 235, 0.16), rgba(245, 242, 235, 0.16)), url('../assets/christmas-bg.jpg');
   background-size: auto, 380px auto;
   background-repeat: repeat;
   background-attachment: fixed;
-}
-
-html[data-theme="light"] body {
-  background-image: linear-gradient(rgba(245, 242, 236, 0.32), rgba(245, 242, 236, 0.32)), url('../assets/christmas-bg.jpg');
 }
 
 /* 상단 공통 매뉴얼 바 */
