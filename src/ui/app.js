@@ -1,11 +1,11 @@
 import { dialogTemplate } from './dialog-template.js';
 import { createInitialMockState } from '../../data/mock/scenelog-mock.js';
+import { WORLD_DIRECTIONS, RELATIONSHIP_DIRECTIONS, PROGRESSION_MODES, JUDGMENT_STYLES, DEVELOPMENT_STYLES, PACE_OPTIONS } from '../decision/settings.js';
+import { ADVANCED_STYLES, ADVANCED_ELEMENTS } from '../world/advanced-library.js';
 import { injectHelpButtons } from '../help/help-injector.js';
 import { HELP_TOPICS } from '../../data/help/help-topics.js';
 import { TUTORIALS } from '../../data/tutorials/tutorials.js';
 import { createTutorialEngine } from '../tutorial/tutorial-engine.js';
-import { WORLD_DIRECTIONS, RELATIONSHIP_DIRECTIONS, PROGRESSION_MODES, JUDGMENT_STYLES, DEVELOPMENT_STYLES, PACE_OPTIONS } from '../decision/settings.js';
-import { ADVANCED_STYLES, ADVANCED_ELEMENTS } from '../world/advanced-library.js';
 
 const escapeHtml = (v) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const optionsHtml = (entries, selected) => {
@@ -15,6 +15,7 @@ const optionsHtml = (entries, selected) => {
 const PHYSICAL_PACES = { slow: '느리게', medium: '보통', fast: '빠르게' };
 
 let state = createInitialMockState();
+let judgeRunCount = 0;
 
 const dialog = document.getElementById('scene-reader-dialog');
 const infoModal = document.getElementById('manual-info-dialog');
@@ -36,19 +37,38 @@ function renderDialog() {
   const mascot = dialog.querySelector('.sr-header-mascot');
   if (mascot) mascot.src = './assets/mascot-face.webp';
 
+  injectHeaderEnhancements();
   bindWorkspaceAndTabs();
   bindHeaderActions();
+  bindFlowAndAdvanced();
   populateMockData();
+  renderStoredCharacters();
   bindMockPopups();
-  injectHelpButtons(dialog, (topic) => {
-    openInfoModal(
-      topic.title,
-      `<div class="manual-help-section"><strong>무엇을 하는 기능인가요?</strong><p>${topic.purpose}</p></div>
-       <div class="manual-help-section"><strong>어떻게 쓰나요?</strong><p>${topic.usage}</p></div>
-       <div class="manual-help-section"><strong>알아두면 좋은 점</strong><p>${topic.tips}</p></div>`
-    );
-  });
+  injectHelpButtons(dialog);
   updateNarrowState();
+}
+
+function injectHeaderEnhancements() {
+  const header = dialog.querySelector('.sr-header');
+  if (header && !dialog.querySelector('.manual-header-callout')) {
+    const callout = document.createElement('div');
+    callout.className = 'manual-header-callout';
+    callout.innerHTML = '<strong>모델별 보정(잼 / 긂 / 끔)</strong> · <strong>잼</strong>: 집통소 억누르기 · <strong>긂</strong>: 긍정편향 누르기 · <strong>끔</strong>: 보정 없음';
+    header.insertAdjacentElement('afterend', callout);
+  }
+  const embBtn = document.getElementById('sr-embedding-status');
+  if (embBtn && !document.getElementById('sr-embedding-run-mock')) {
+    const runBtn = document.createElement('button');
+    runBtn.id = 'sr-embedding-run-mock';
+    runBtn.type = 'button';
+    runBtn.className = 'sr-icon-button sr-embedding-button';
+    runBtn.title = '임베딩 실행';
+    runBtn.textContent = '실행';
+    runBtn.addEventListener('click', () => {
+      openInfoModal('임베딩 실행 (가상)', '<p>현재 채팅방의 세계관(<strong>현대 한국</strong>)과 인물 파일(<strong>김그남·김챗시·박조연</strong>) 임베딩을 최신 상태로 확인했습니다.</p>');
+    });
+    embBtn.insertAdjacentElement('afterend', runBtn);
+  }
 }
 
 function updateNarrowState() {
@@ -151,7 +171,31 @@ function bindHeaderActions() {
   });
 
   document.getElementById('sr-run')?.addEventListener('click', () => {
-    openInfoModal('가상 판독 안내', '<p>매뉴얼 체험 환경에서는 실제 API를 호출하지 않고, 준비된 <strong>김챗시와 김그남(카페)</strong> 예시 판독 결과를 즉시 표시합니다.</p>');
+    judgeRunCount += 1;
+    state.judgment.statusText = `가상 판독 완료 (${judgeRunCount}회 갱신) · 주입 준비`;
+    state.judgment.emotions[0].state = judgeRunCount % 2 === 1 ? '차분함 · 관심 (신뢰 +2)' : '차분함 · 관심 (신뢰 +1)';
+    populateMockData();
+  });
+}
+
+function bindFlowAndAdvanced() {
+  const advCheck = document.getElementById('sr-advanced-enabled');
+  const advContent = document.getElementById('sr-advanced-settings-content');
+  if (advCheck && advContent) {
+    advCheck.checked = state.advancedEnabled;
+    advContent.hidden = !state.advancedEnabled;
+    advCheck.addEventListener('change', () => {
+      state.advancedEnabled = advCheck.checked;
+      advContent.hidden = !advCheck.checked;
+    });
+  }
+
+  document.getElementById('sr-season-date-check')?.addEventListener('click', () => {
+    openInfoModal('날짜 확인 (가상 예시)', '<p>현재 가상 장면 날짜: <strong>2026년 12월 23일 (수)</strong><br>계절: 겨울 · 특별한 공휴일 없음</p>');
+  });
+
+  document.getElementById('sr-occasions-manage')?.addEventListener('click', () => {
+    openInfoModal('기념일 추가·관리 (가상 예시)', '<p>예시 기념일: <strong>첫 만남 기념일</strong> (매년 10월 14일)</p><p class="sr-help">실제 확장에서는 여기서 기념일이나 일정을 추가·수정할 수 있습니다.</p>');
   });
 }
 
@@ -162,7 +206,16 @@ function populateMockData() {
   const emoBox = document.getElementById('sr-character-emotion-results');
   if (emoBox) {
     emoBox.innerHTML = state.judgment.emotions
-      .map((e) => `<div style="margin-bottom:6px;"><strong>${e.name}</strong> · <span>${e.state}</span><div class="sr-help">${e.detail}</div></div>`)
+      .map((e, idx) => `
+        <div class="manual-emo-card">
+          <strong>${e.name}</strong> <span class="sr-help">· ${e.state}</span>
+          <div class="manual-emo-grid">
+            <div class="manual-emo-pill"><span>신뢰</span><strong>${idx === 0 ? '+2' : '+1'}</strong></div>
+            <div class="manual-emo-pill"><span>친밀</span><strong>${idx === 0 ? '+1' : '+2'}</strong></div>
+            <div class="manual-emo-pill"><span>긴장</span><strong>${idx === 0 ? '0' : '+1'}</strong></div>
+          </div>
+          <div class="sr-help" style="margin-top:5px;">${e.detail}</div>
+        </div>`)
       .join('');
   }
 
@@ -213,9 +266,92 @@ function populateMockData() {
   }
 }
 
+function renderStoredCharacters() {
+  const host = document.getElementById('sr-character-versions') || document.querySelector('#sr-tab-characters .sr-summary-card:last-of-type');
+  if (!host) return;
+  const people = [state.characters.character, state.characters.persona, ...state.characters.npcs];
+  let listEl = document.getElementById('manual-stored-characters');
+  if (!listEl) {
+    listEl = document.createElement('div');
+    listEl.id = 'manual-stored-characters';
+    listEl.style.marginTop = '10px';
+    host.appendChild(listEl);
+  }
+  listEl.innerHTML = people
+    .map((p, idx) => `
+      <div class="manual-emo-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div><strong>${p.name}</strong> <span class="sr-help">(${p.kind} · 별명: ${p.aliases.join(', ')})</span></div>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="menu_button" data-char-view="${idx}">보기</button>
+          <button type="button" class="menu_button" data-char-json="${idx}">JSON</button>
+          <button type="button" class="menu_button" data-char-apply="${idx}">적용</button>
+          <button type="button" class="menu_button" data-char-del="${idx}">삭제</button>
+        </div>
+      </div>`)
+    .join('');
+
+  listEl.querySelectorAll('[data-char-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = people[Number(btn.dataset.charView)];
+      openInfoModal(`${p.name} 기록 보기`, `<ul>${p.records.map((r) => `<li>[${r.type}] ${r.ko}</li>`).join('')}</ul>`);
+    });
+  });
+  listEl.querySelectorAll('[data-char-json]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = people[Number(btn.dataset.charJson)];
+      openInfoModal(`${p.name} JSON`, `<pre style="white-space:pre-wrap;font-size:12px;">${escapeHtml(JSON.stringify(p, null, 2))}</pre>`);
+    });
+  });
+  listEl.querySelectorAll('[data-char-apply]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = people[Number(btn.dataset.charApply)];
+      openInfoModal('적용 완료 (가상)', `<p><strong>${p.name}</strong> 파일이 현재 채팅방에 적용되었습니다.</p>`);
+    });
+  });
+  listEl.querySelectorAll('[data-char-del]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openInfoModal('삭제 안내 (가상)', '<p>매뉴얼 체험 중에는 상단 [초기화] 버튼으로 언제든 예시 인물을 복구할 수 있습니다.</p>');
+    });
+  });
+}
+
+function openCharacterWizardModal() {
+  let step = 1;
+  function renderWizard() {
+    const stepsHtml = `
+      <div class="manual-ppt-steps">
+        <div class="manual-ppt-dot ${step === 1 ? 'active' : ''}">1. 종류 선택</div>
+        <div class="manual-ppt-dot ${step === 2 ? 'active' : ''}">2. 변환·입력</div>
+        <div class="manual-ppt-dot ${step === 3 ? 'active' : ''}">3. 완료</div>
+      </div>`;
+    if (step === 1) {
+      openInfoModal('인물 파일 추가 가이드', `${stepsHtml}<p>1단계: 등록할 인물 종류(캐릭터 / 페르소나 / NPC)를 고릅니다. 예시로 <strong>새 조연(이서연)</strong>을 만들어 볼게요.</p><button type="button" class="menu_button" id="wiz-next" style="margin-top:8px;padding:6px 12px;">다음 단계로 →</button>`);
+    } else if (step === 2) {
+      openInfoModal('인물 파일 추가 가이드', `${stepsHtml}<p>2단계: 복사한 명령문으로 JSON을 만든 뒤, 아래처럼 붙여넣어 등록합니다.</p><pre style="font-size:11.5px;padding:8px;border:1px solid var(--SmartThemeBorderColor);border-radius:8px;">{"entity_name":"이서연","aliases":["서연"],"records":[{"type":"core","ko":"카페 단골 손님으로 밝고 수다스럽다."}]}</pre><button type="button" class="menu_button" id="wiz-next" style="margin-top:8px;padding:6px 12px;">가상 생성하기 →</button>`);
+    } else {
+      if (!state.characters.npcs.some((n) => n.name === '이서연')) {
+        state.characters.npcs.push({
+          name: '이서연',
+          kind: 'NPC',
+          aliases: ['서연'],
+          records: [{ id: 'rec-sy-1', type: 'core', ko: '카페 단골 손님으로 밝고 수다스럽다.', selected: true }],
+        });
+        renderStoredCharacters();
+        populateMockData();
+      }
+      openInfoModal('인물 파일 추가 완료', `${stepsHtml}<p><strong>이서연</strong> 인물 파일이 가상 목록에 추가되었습니다! 아래 목록에서 [보기 / JSON]을 눌러 확인해 보세요.</p>`);
+    }
+    document.getElementById('wiz-next')?.addEventListener('click', () => {
+      step += 1;
+      renderWizard();
+    });
+  }
+  renderWizard();
+}
+
 function bindMockPopups() {
   const modalTriggers = [
-    ['sr-macro-preview', '매크로 미리보기 (가상 예시)', `<pre style="white-space:pre-wrap;font-size:12px;">${state.macroPreview.replaceAll('<', '&lt;')}</pre>`],
+    ['sr-macro-preview', '매크로 미리보기 (가상 예시)', `<pre style="white-space:pre-wrap;font-size:12px;">${escapeHtml(state.macroPreview)}</pre>`],
     ['sr-preset-position', '프리셋 배치 위치 설정', '<p>실제 확장에서는 SillyTavern 프리셋 내 어느 위치에 씬판독기·세계관·인물·100로그 매크로를 배치할지 선택합니다.</p>'],
     ['sr-embedding-status', '임베딩 현황 (가상 예시)', '<p>현재 파일: <strong>현대 한국 (18개)</strong>, <strong>김그남 (3개)</strong>, <strong>김챗시 (2개)</strong> 임베딩 완료.</p>'],
     ['sr-shared-storage', '공용 저장소 관리', '<p>다른 채팅방과 공유되는 세계관·인물 파일 목록을 확인하고 관리하는 창입니다.</p>'],
@@ -225,6 +361,8 @@ function bindMockPopups() {
   modalTriggers.forEach(([id, title, body]) => {
     document.getElementById(id)?.addEventListener('click', () => openInfoModal(title, body));
   });
+
+  document.getElementById('sr-character-add')?.addEventListener('click', openCharacterWizardModal);
 }
 
 function openInfoModal(title, html) {
@@ -248,6 +386,7 @@ document.getElementById('manual-theme-btn')?.addEventListener('click', () => {
 
 document.getElementById('manual-reset-btn')?.addEventListener('click', () => {
   state = createInitialMockState();
+  judgeRunCount = 0;
   document.documentElement.dataset.theme = state.theme;
   renderDialog();
 });
@@ -276,7 +415,7 @@ document.getElementById('manual-search-btn')?.addEventListener('click', () => {
     const card = e.target.closest('[data-search-item]');
     if (!card) return;
     const topic = HELP_TOPICS[card.dataset.searchItem];
-    if (topic) openInfoModal(topic.title, `<div class="manual-help-section"><strong>무엇을 하는 기능인가요?</strong><p>${topic.purpose}</p></div><div class="manual-help-section"><strong>어떻게 쓰나요?</strong><p>${topic.usage}</p></div><div class="manual-help-section"><strong>알아두면 좋은 점</strong><p>${topic.tips}</p></div>`);
+    if (topic) openInfoModal(topic.title, `<div class="manual-help-section"><strong>무엇을 하는 기능인가요?</strong><p>${topic.purpose}</p></div><div class="manual-help-section"><strong>어떻게 쓰나요?</strong><p>${topic.usage}</p></div>`);
   });
 });
 

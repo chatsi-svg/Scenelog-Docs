@@ -1,6 +1,13 @@
 import { HELP_TOPICS } from '../../data/help/help-topics.js';
 
-export function injectHelpButtons(root, onOpenTopic) {
+function renderInlineHtml(topic) {
+  const opts = Array.isArray(topic.options)
+    ? `<ul>${topic.options.map((o) => `<li>${o}</li>`).join('')}</ul>`
+    : '';
+  return `<strong>${topic.title}</strong><div>${topic.purpose}</div><div style="margin-top:4px;">${topic.usage}</div>${opts}${topic.tips ? `<div style="margin-top:4px;opacity:.9;">💡 ${topic.tips}</div>` : ''}`;
+}
+
+export function injectHelpButtons(root) {
   const targets = [
     ['#sr-tab-results > section:nth-child(2) > h3', 'results-emotion'],
     ['#sr-tab-results > section:nth-child(3) > h3', 'results-summary'],
@@ -17,7 +24,8 @@ export function injectHelpButtons(root, onOpenTopic) {
 
   for (const [selector, topicId, mode] of targets) {
     const el = root.querySelector(selector);
-    if (!el || !HELP_TOPICS[topicId]) continue;
+    const topic = HELP_TOPICS[topicId];
+    if (!el || !topic) continue;
 
     let anchor = el;
     if (mode === 'details-summary') {
@@ -32,13 +40,23 @@ export function injectHelpButtons(root, onOpenTopic) {
     btn.type = 'button';
     btn.className = 'manual-help-btn';
     btn.dataset.helpTopic = topicId;
-    btn.title = `${HELP_TOPICS[topicId].title} 설명 보기`;
-    btn.setAttribute('aria-label', `${HELP_TOPICS[topicId].title} 설명 보기`);
+    btn.title = `${topic.title} 설명 보기`;
+    btn.setAttribute('aria-label', `${topic.title} 설명 보기`);
     btn.textContent = '?';
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      onOpenTopic(HELP_TOPICS[topicId]);
+      const container = anchor.closest('section, .sr-control-card, .sr-summary-card, details') || anchor.parentElement;
+      const existing = container.querySelector(`.manual-inline-help[data-help-box="${topicId}"]`);
+      if (existing) {
+        existing.remove();
+        return;
+      }
+      const box = document.createElement('div');
+      box.className = 'manual-inline-help';
+      box.dataset.helpBox = topicId;
+      box.innerHTML = renderInlineHtml(topic);
+      anchor.insertAdjacentElement('afterend', box);
     });
     anchor.appendChild(btn);
   }

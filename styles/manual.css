@@ -234,6 +234,89 @@ body {
   color: var(--SmartThemeQuoteColor);
 }
 
+/* 박스 내부 인라인 설명 (다른 글자 색으로 가독성 강조) */
+.manual-inline-help {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border-left: 3px solid var(--SmartThemeQuoteColor);
+  background: color-mix(in srgb, var(--SmartThemeQuoteColor) 10%, transparent);
+  color: color-mix(in srgb, var(--SmartThemeQuoteColor) 70%, var(--SmartThemeBodyColor));
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.manual-inline-help ul {
+  margin: 5px 0 0 16px;
+  padding: 0;
+}
+
+.manual-inline-help li {
+  margin-bottom: 3px;
+}
+
+/* 상단 잼/긂/끔 연결 말풍선 */
+.manual-header-callout {
+  margin: 6px 12px 0;
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px dashed var(--SmartThemeQuoteColor);
+  background: color-mix(in srgb, var(--SmartThemeQuoteColor) 10%, transparent);
+  color: color-mix(in srgb, var(--SmartThemeQuoteColor) 75%, var(--SmartThemeBodyColor));
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* 실제 감정 파라미터 카드 */
+.manual-emo-card {
+  padding: 9px 11px;
+  margin-bottom: 8px;
+  border-radius: 9px;
+  border: 1px solid var(--SmartThemeBorderColor);
+  background: color-mix(in srgb, var(--SmartThemeBodyColor) 4%, transparent);
+}
+
+.manual-emo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.manual-emo-pill {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--SmartThemeBodyColor) 7%, transparent);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* PPT형 단계별 팝업 */
+.manual-ppt-steps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.manual-ppt-dot {
+  flex: 1;
+  text-align: center;
+  padding: 5px 6px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--SmartThemeBorderColor);
+  opacity: 0.55;
+}
+
+.manual-ppt-dot.active {
+  opacity: 1;
+  border-color: var(--SmartThemeQuoteColor);
+  background: color-mix(in srgb, var(--SmartThemeQuoteColor) 18%, transparent);
+  color: var(--SmartThemeQuoteColor);
+}
+
 @media (max-width: 640px) {
   .manual-badge { display: none; }
   .manual-btn span { display: none; }
