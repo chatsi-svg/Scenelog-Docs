@@ -1,11 +1,53 @@
 import { HELP_TOPICS } from '../../data/help/help-topics.js';
 
-function renderInlineHtml(topic) {
-  const opts = Array.isArray(topic.options)
-    ? `<ul>${topic.options.map((o) => `<li>${o}</li>`).join('')}</ul>`
-    : '';
-  return `<strong>${topic.title}</strong><div>${topic.purpose}</div><div style="margin-top:4px;">${topic.usage}</div>${opts}${topic.tips ? `<div style="margin-top:4px;opacity:.9;">💡 ${topic.tips}</div>` : ''}`;
-}
+const TAB_SUMMARIES = {
+  results: {
+    title: '판독 결과 탭 한눈에 보기',
+    items: [
+      '이번 턴 인물 판정: 대화에서 읽은 인물별 감정 파라미터(%)를 보여줍니다.',
+      '이번 턴 최종 적용: 이번 턴 AI 응답 방향(대화·관계·사건·NPC)을 요약합니다.',
+      '세계관·인물 주입문 & 아래 아코디언: 실제로 선택/제외된 항목과 준비본을 확인합니다.',
+    ],
+  },
+  flow: {
+    title: '전개 설정 탭 한눈에 보기',
+    items: [
+      '세계관 선택 & 예산: 현재 채팅방 세계관과 주입 글자 수 한도를 정합니다.',
+      '기본 흐름(진행 성향·세계/관계 방향·세계 능동성): 아래 각 항목 설명을 참고해 원하는 톤을 고르세요.',
+      '고급 전개: 추리·모험·위협 같은 장르 사건이 필요할 때만 켜서 사용합니다.',
+    ],
+  },
+  conflict: {
+    title: '갈등용 진행 탭 한눈에 보기',
+    items: [
+      '부정 편향 최우선: 갈등/적대 지침을 일반 지침보다 우선 적용합니다.',
+      '싸움 유지 · 빌런 자동 · 갈등 속 NPC 활성화: 대립이 쉽게 풀리지 않고 주변 인물도 눈치껏 개입합니다.',
+      '세계 적대성 · NPC 특별취급 방지 · 유저 불운: 유저에게 무조건 유리하지 않은 현실적인 전개를 만듭니다.',
+    ],
+  },
+  characters: {
+    title: '인물 판정 탭 한눈에 보기',
+    items: [
+      '인물 판정 사용 & 사칭 허용: 등록된 인물 파일을 장면에 맞게 자동 주입합니다.',
+      '판독 주입 설정: 관련성(엄격/균형/풍부)과 주입량(적음/보통/많음)을 조절합니다.',
+      '+ 캐릭터 / + 페르소나 / + NPC: 새 인물 파일을 단계별 안내에 따라 등록합니다.',
+    ],
+  },
+  backlog: {
+    title: '100로그 탭 한눈에 보기',
+    items: [
+      '자동 기억: 대화가 길어져도 중요한 사건·약속·설정을 잊지 않게 정리합니다.',
+      '현재 장면과 관련된 기억만 골라 AI에게 전달하므로 토큰을 절약할 수 있습니다.',
+    ],
+  },
+  settings: {
+    title: '설정 탭 한눈에 보기',
+    items: [
+      '공용: Jev API 키, 임베딩 방식, 프리셋 배치 위치를 설정합니다.',
+      '씬판독기 / 100로그: 각 기능의 세부 동작과 저장소(공용 세계관·인물 파일)를 관리합니다.',
+    ],
+  },
+};
 
 export function injectHelpButtons(root) {
   const inlineFlowControls = [
@@ -29,55 +71,43 @@ export function injectHelpButtons(root) {
     host.appendChild(note);
   }
 
-  const targets = [
-    ['#sr-tab-results > section:nth-child(2) > h3', 'results-emotion'],
-    ['#sr-tab-results > section:nth-child(3) > h3', 'results-summary'],
-    ['#sr-world-turn-results', 'results-world', 'details-summary'],
-    ['#sr-character-turn-results', 'results-character', 'details-summary'],
-    ['#sr-world-profile', 'flow-world', 'closest-card-title'],
-    ['#sr-advanced-enabled', 'flow-advanced', 'closest-card-title'],
-    ['#sr-tab-conflict h3', 'conflict-panel'],
-    ['#sr-tab-characters h3', 'characters-panel'],
-    ['#sr-tab-backlog h3', 'backlog-panel'],
-    ['#sr-tab-settings h3', 'settings-panel'],
+  const tabTargets = [
+    ['#sr-tab-results', 'results'],
+    ['#sr-tab-flow', 'flow'],
+    ['#sr-tab-conflict', 'conflict'],
+    ['#sr-tab-characters', 'characters'],
+    ['#sr-tab-backlog', 'backlog'],
+    ['#sr-tab-settings', 'settings'],
   ];
 
-  for (const [selector, topicId, mode] of targets) {
-    const el = root.querySelector(selector);
-    const topic = HELP_TOPICS[topicId];
-    if (!el || !topic) continue;
+  for (const [panelSel, key] of tabTargets) {
+    const panel = root.querySelector(panelSel);
+    const info = TAB_SUMMARIES[key] || HELP_TOPICS[key];
+    if (!panel || !info || panel.querySelector(`.manual-tab-help-row[data-tab-help="${key}"]`)) continue;
 
-    let anchor = el;
-    if (mode === 'details-summary') {
-      anchor = el.closest('details')?.querySelector('summary') || el;
-    } else if (mode === 'closest-card-title') {
-      anchor = el.closest('section, .sr-control-card')?.querySelector('h3, label') || el;
-    }
-
-    if (!anchor || anchor.querySelector(`.manual-help-btn[data-help-topic="${topicId}"]`)) continue;
+    const row = document.createElement('div');
+    row.className = 'manual-tab-help-row';
+    row.dataset.tabHelp = key;
+    row.style.cssText = 'display:flex;justify-content:flex-end;margin-bottom:8px;';
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'manual-help-btn';
-    btn.dataset.helpTopic = topicId;
-    btn.title = `${topic.title} 설명 보기`;
-    btn.setAttribute('aria-label', `${topic.title} 설명 보기`);
-    btn.textContent = '?';
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const container = anchor.closest('section, .sr-control-card, .sr-summary-card, details') || anchor.parentElement;
-      const existing = container.querySelector(`.manual-inline-help[data-help-box="${topicId}"]`);
+    btn.style.cssText = 'width:auto;padding:3px 9px;gap:4px;';
+    btn.innerHTML = '? <span>이 탭 설명</span>';
+    btn.addEventListener('click', () => {
+      const existing = panel.querySelector(`.manual-inline-help[data-tab-box="${key}"]`);
       if (existing) {
         existing.remove();
         return;
       }
       const box = document.createElement('div');
       box.className = 'manual-inline-help';
-      box.dataset.helpBox = topicId;
-      box.innerHTML = renderInlineHtml(topic);
-      anchor.insertAdjacentElement('afterend', box);
+      box.dataset.tabBox = key;
+      box.innerHTML = `<strong>${info.title}</strong><ul>${(info.items || []).map((i) => `<li>${i}</li>`).join('')}</ul>`;
+      row.insertAdjacentElement('afterend', box);
     });
-    anchor.appendChild(btn);
+    row.appendChild(btn);
+    panel.prepend(row);
   }
 }

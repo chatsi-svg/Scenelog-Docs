@@ -300,6 +300,26 @@ function populateMockData() {
       .join('');
   }
 
+  const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  const s = state.judgment.summary;
+  setText('sr-caption-scene', `${s.sceneState} · ${s.relationship}`);
+  setText('sr-caption-event', `${s.eventRoute} · ${s.npcRoute}`);
+  setText('sr-caption-advanced', state.advancedEnabled ? '고급 전개 활성' : '사용 안 함');
+  setText('sr-caption-continuity', '3건 중 2건 선택');
+  setText('sr-caption-quality', '이상 없음 · 재판독 불필요');
+  setText('sr-caption-storage', `통합 준비본 (${state.chatRoom})`);
+
+  const fillRows = (id, rows) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = rows.map(([k, v]) => `<div class="sr-decision-row"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  };
+  fillRows('sr-scene-relation', [['장면 상태', s.sceneState], ['관계 움직임', s.relationship], ['주요 초점', s.primaryFocus]]);
+  fillRows('sr-event-npc', [['사건 경로', s.eventRoute], ['NPC 경로', s.npcRoute], ['직접 실행', '현재 장면에서 구체적으로 실행']]);
+  fillRows('sr-advanced-judgment', state.advancedEnabled ? [['고급 요소', '일상·교류 / 관계·치정'], ['고급 진행', '첫 징후·압력']] : [['상태', '고급 전개 꺼짐']]);
+  fillRows('sr-continuity-results', [['M01 · 첫 만남', '선택됨'], ['M02 · 이전 약속', '선택됨'], ['M03 · 과거 사건', '제외됨']]);
+  fillRows('sr-conflict-quality', [['반복·정체', '없음'], ['유저 대행', '없음']]);
+  fillRows('sr-stored-state', [['채팅방', state.chatRoom], ['활성 세계관', s.worldChars]]);
+  setText('sr-prompt-preview', state.macroPreview);
   const worldSelect = document.getElementById('sr-world-profile');
   if (worldSelect) {
     worldSelect.innerHTML = state.worldProfiles
@@ -318,22 +338,36 @@ function populateMockData() {
   }
 }
 
+let activeRecordKind = 'character';
+
 function renderStoredCharacters() {
-  const host = document.getElementById('sr-character-versions') || document.querySelector('#sr-tab-characters .sr-summary-card:last-of-type');
+  const host = document.getElementById('sr-character-versions');
   if (!host) return;
-  const people = [state.characters.character, state.characters.persona, ...state.characters.npcs];
-  let listEl = document.getElementById('manual-stored-characters');
-  if (!listEl) {
-    listEl = document.createElement('div');
-    listEl.id = 'manual-stored-characters';
-    listEl.style.marginTop = '10px';
-    host.appendChild(listEl);
-  }
-  listEl.innerHTML = people
+  const kindButtons = [...dialog.querySelectorAll('[data-record-kind]')];
+  kindButtons.forEach((b) => {
+    const active = b.dataset.recordKind === activeRecordKind;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+    if (!b.dataset.boundKind) {
+      b.dataset.boundKind = '1';
+      b.addEventListener('click', () => {
+        activeRecordKind = b.dataset.recordKind;
+        renderStoredCharacters();
+      });
+    }
+  });
+
+  const list = activeRecordKind === 'character'
+    ? [state.characters.character]
+    : activeRecordKind === 'persona'
+      ? [state.characters.persona]
+      : state.characters.npcs;
+
+  host.innerHTML = list
     .map((p, idx) => `
-      <div class="manual-emo-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div class="sr-decision-row" style="align-items:center;padding:8px 0;">
         <div><strong>${p.name}</strong> <span class="sr-help">(${p.kind} · 별명: ${p.aliases.join(', ')})</span></div>
-        <div style="display:flex;gap:4px;">
+        <div class="sr-action-row">
           <button type="button" class="menu_button" data-char-view="${idx}">보기</button>
           <button type="button" class="menu_button" data-char-json="${idx}">JSON</button>
           <button type="button" class="menu_button" data-char-apply="${idx}">적용</button>
@@ -342,25 +376,25 @@ function renderStoredCharacters() {
       </div>`)
     .join('');
 
-  listEl.querySelectorAll('[data-char-view]').forEach((btn) => {
+  host.querySelectorAll('[data-char-view]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const p = people[Number(btn.dataset.charView)];
+      const p = list[Number(btn.dataset.charView)];
       openInfoModal(`${p.name} 기록 보기`, `<ul>${p.records.map((r) => `<li>[${r.type}] ${r.ko}</li>`).join('')}</ul>`);
     });
   });
-  listEl.querySelectorAll('[data-char-json]').forEach((btn) => {
+  host.querySelectorAll('[data-char-json]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const p = people[Number(btn.dataset.charJson)];
+      const p = list[Number(btn.dataset.charJson)];
       openInfoModal(`${p.name} JSON`, `<pre style="white-space:pre-wrap;font-size:12px;">${escapeHtml(JSON.stringify(p, null, 2))}</pre>`);
     });
   });
-  listEl.querySelectorAll('[data-char-apply]').forEach((btn) => {
+  host.querySelectorAll('[data-char-apply]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const p = people[Number(btn.dataset.charApply)];
+      const p = list[Number(btn.dataset.charApply)];
       openInfoModal('적용 완료 (가상)', `<p><strong>${p.name}</strong> 파일이 현재 채팅방에 적용되었습니다.</p>`);
     });
   });
-  listEl.querySelectorAll('[data-char-del]').forEach((btn) => {
+  host.querySelectorAll('[data-char-del]').forEach((btn) => {
     btn.addEventListener('click', () => {
       openInfoModal('삭제 안내 (가상)', '<p>매뉴얼 체험 중에는 상단 [초기화] 버튼으로 언제든 예시 인물을 복구할 수 있습니다.</p>');
     });
@@ -414,7 +448,22 @@ function bindMockPopups() {
     document.getElementById(id)?.addEventListener('click', () => openInfoModal(title, body));
   });
 
-  document.getElementById('sr-character-add')?.addEventListener('click', openCharacterWizardModal);
+  ['sr-character-new', 'sr-persona-new', 'sr-npc-sheet-new'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('click', openCharacterWizardModal);
+  });
+  document.getElementById('sr-shared-storage')?.addEventListener('click', () => {
+    openInfoModal(
+      '고급 세계관 · 공용 저장소 추가 방법',
+      `<div class="manual-ppt-steps">
+        <div class="manual-ppt-dot active">1. 세계관 준비</div>
+        <div class="manual-ppt-dot active">2. JSON 변환</div>
+        <div class="manual-ppt-dot active">3. 업로드·적용</div>
+      </div>
+      <p>1. 설정 → <b>공용 저장소</b>에서 새 세계관 만들기를 누릅니다.</p>
+      <p>2. 세계관 설정 텍스트를 명령문으로 JSON 변환해 업로드합니다.</p>
+      <p>3. 전개 설정 탭의 <b>현재 세계관</b> 드롭다운에서 선택하면 바로 적용됩니다.</p>`
+    );
+  });
 }
 
 function openInfoModal(title, html) {
