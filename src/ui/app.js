@@ -413,38 +413,59 @@ function renderStoredCharacters() {
   });
 }
 
-function openCharacterWizardModal() {
-  let step = 1;
-  function renderWizard() {
-    const stepsHtml = `
-      <div class="manual-ppt-steps">
-        <div class="manual-ppt-dot ${step === 1 ? 'active' : ''}">1. 종류 선택</div>
-        <div class="manual-ppt-dot ${step === 2 ? 'active' : ''}">2. 변환·입력</div>
-        <div class="manual-ppt-dot ${step === 3 ? 'active' : ''}">3. 완료</div>
-      </div>`;
-    if (step === 1) {
-      openInfoModal('인물 파일 추가 가이드', `${stepsHtml}<p>1단계: 등록할 인물 종류(캐릭터 / 페르소나 / NPC)를 고릅니다. 예시로 <strong>새 조연(이서연)</strong>을 만들어 볼게요.</p><button type="button" class="menu_button" id="wiz-next" style="margin-top:8px;padding:6px 12px;">다음 단계로 →</button>`);
-    } else if (step === 2) {
-      openInfoModal('인물 파일 추가 가이드', `${stepsHtml}<p>2단계: 복사한 명령문으로 JSON을 만든 뒤, 아래처럼 붙여넣어 등록합니다.</p><pre style="font-size:11.5px;padding:8px;border:1px solid var(--SmartThemeBorderColor);border-radius:8px;">{"entity_name":"이서연","aliases":["서연"],"records":[{"type":"core","ko":"카페 단골 손님으로 밝고 수다스럽다."}]}</pre><button type="button" class="menu_button" id="wiz-next" style="margin-top:8px;padding:6px 12px;">가상 생성하기 →</button>`);
-    } else {
-      if (!state.characters.npcs.some((n) => n.name === '이서연')) {
-        state.characters.npcs.push({
-          name: '이서연',
-          kind: 'NPC',
-          aliases: ['서연'],
-          records: [{ id: 'rec-sy-1', type: 'core', ko: '카페 단골 손님으로 밝고 수다스럽다.', selected: true }],
-        });
-        renderStoredCharacters();
-        populateMockData();
-      }
-      openInfoModal('인물 파일 추가 완료', `${stepsHtml}<p><strong>이서연</strong> 인물 파일이 가상 목록에 추가되었습니다! 아래 목록에서 [보기 / JSON]을 눌러 확인해 보세요.</p>`);
+function bindCharacterEditor() {
+  const editor = document.getElementById('sr-character-editor');
+  const titleEl = document.getElementById('sr-character-editor-title');
+  const closeBtn = document.getElementById('sr-character-editor-close');
+  const copyBtn = document.getElementById('sr-character-copy-prompt');
+  const copyNote = document.getElementById('sr-character-copy-note');
+  const uploadBtn = document.getElementById('sr-character-import-file-button');
+  const fileSummary = document.getElementById('sr-character-file-summary');
+  const importName = document.getElementById('sr-character-import-name');
+  const importStatus = document.getElementById('sr-character-import-status');
+  const saveBtn = document.getElementById('sr-character-import');
+  if (!editor) return;
+
+  let editingKind = 'character';
+  const openEditor = (kind, label) => {
+    editingKind = kind;
+    if (titleEl) titleEl.textContent = `${label} 추가`;
+    editor.hidden = false;
+    if (importName) importName.value = kind === 'npc' ? '이서연' : kind === 'persona' ? '김챗시' : '새 캐릭터';
+    if (fileSummary) fileSummary.textContent = '선택한 파일 없음 · .json';
+    if (importStatus) importStatus.textContent = '명령문을 복사한 뒤 JSON을 업로드하고 마지막 버튼으로 저장하세요.';
+  };
+
+  document.getElementById('sr-character-new')?.addEventListener('click', () => openEditor('character', '캐릭터'));
+  document.getElementById('sr-persona-new')?.addEventListener('click', () => openEditor('persona', '페르소나'));
+  document.getElementById('sr-npc-sheet-new')?.addEventListener('click', () => openEditor('npc', 'NPC'));
+  closeBtn?.addEventListener('click', () => { editor.hidden = true; });
+
+  copyBtn?.addEventListener('click', () => {
+    if (copyNote) copyNote.textContent = '가상 예시: 분석 명령문이 클립보드에 복사되었습니다. 외부 AI에서 JSON을 받아 3단계에 올리세요.';
+  });
+
+  uploadBtn?.addEventListener('click', () => {
+    if (fileSummary) fileSummary.textContent = `${importName?.value || '예시'}_character.json · 준비됨`;
+    if (importStatus) importStatus.textContent = '예시 JSON 파일이 올라갔습니다. 아래 [검증 후 저장·적용]을 누르세요.';
+  });
+
+  saveBtn?.addEventListener('click', () => {
+    const name = (importName?.value || '이서연').trim();
+    const newEntry = {
+      name,
+      kind: editingKind === 'npc' ? 'NPC' : editingKind === 'persona' ? '페르소나' : '캐릭터',
+      aliases: [name],
+      records: [{ id: `rec-${Date.now()}`, type: 'core', ko: `${name}의 핵심 성격 기록 (예시 추가됨)`, selected: true }],
+    };
+    if (editingKind === 'npc' && !state.characters.npcs.some((n) => n.name === name)) {
+      state.characters.npcs.push(newEntry);
     }
-    document.getElementById('wiz-next')?.addEventListener('click', () => {
-      step += 1;
-      renderWizard();
-    });
-  }
-  renderWizard();
+    activeRecordKind = editingKind;
+    editor.hidden = true;
+    renderStoredCharacters();
+    populateMockData();
+  });
 }
 
 function bindMockPopups() {
@@ -460,22 +481,7 @@ function bindMockPopups() {
     document.getElementById(id)?.addEventListener('click', () => openInfoModal(title, body));
   });
 
-  ['sr-character-new', 'sr-persona-new', 'sr-npc-sheet-new'].forEach((id) => {
-    document.getElementById(id)?.addEventListener('click', openCharacterWizardModal);
-  });
-  document.getElementById('sr-shared-storage')?.addEventListener('click', () => {
-    openInfoModal(
-      '고급 세계관 · 공용 저장소 추가 방법',
-      `<div class="manual-ppt-steps">
-        <div class="manual-ppt-dot active">1. 세계관 준비</div>
-        <div class="manual-ppt-dot active">2. JSON 변환</div>
-        <div class="manual-ppt-dot active">3. 업로드·적용</div>
-      </div>
-      <p>1. 설정 → <b>공용 저장소</b>에서 새 세계관 만들기를 누릅니다.</p>
-      <p>2. 세계관 설정 텍스트를 명령문으로 JSON 변환해 업로드합니다.</p>
-      <p>3. 전개 설정 탭의 <b>현재 세계관</b> 드롭다운에서 선택하면 바로 적용됩니다.</p>`
-    );
-  });
+  bindCharacterEditor();
 }
 
 function openInfoModal(title, html) {
