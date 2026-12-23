@@ -448,48 +448,38 @@ const tutorialEngine = createTutorialEngine({
   onFinish: (finished) => openInfoModal('가이드 완료', `<p><strong>${finished.title}</strong> 가이드를 마쳤습니다. 이제 화면을 자유롭게 탐색해 보세요!</p>`),
 });
 
-document.getElementById('manual-search-btn')?.addEventListener('click', () => {
-  const items = Object.entries(HELP_TOPICS).map(([id, t]) => ({ id, title: t.title, desc: t.purpose }));
-  openInfoModal(
-    '기능 검색',
-    `<input id="manual-search-input" class="text_pole" type="search" placeholder="예: 세계관, 인물, 갈등, 100로그, 설정..." style="margin-bottom:10px;padding:7px 10px;" />
-     <div id="manual-search-list">${items.map((i) => `<div class="sr-summary-card" data-search-item="${i.id}" style="cursor:pointer;"><strong>${i.title}</strong><p class="sr-help">${i.desc}</p></div>`).join('')}</div>`
-  );
-  const input = document.getElementById('manual-search-input');
-  const list = document.getElementById('manual-search-list');
-  input?.addEventListener('input', () => {
-    const q = input.value.trim().toLowerCase();
-    list.querySelectorAll('[data-search-item]').forEach((el) => {
-      el.hidden = q && !el.textContent.toLowerCase().includes(q);
-    });
-  });
-  list?.addEventListener('click', (e) => {
-    const card = e.target.closest('[data-search-item]');
-    if (!card) return;
-    const topic = HELP_TOPICS[card.dataset.searchItem];
-    if (topic) openInfoModal(topic.title, `<div class="manual-help-section"><strong>무엇을 하는 기능인가요?</strong><p>${topic.purpose}</p></div><div class="manual-help-section"><strong>어떻게 쓰나요?</strong><p>${topic.usage}</p></div>`);
-  });
-});
-
-document.getElementById('manual-guide-btn')?.addEventListener('click', () => {
-  openInfoModal(
-    '따라하기 가이드 목록',
-    TUTORIALS.map((t) => `<div class="sr-summary-card"><strong>${t.title}</strong><p class="sr-help">${t.description}</p><button type="button" class="menu_button" data-start-tut="${t.id}" style="margin-top:6px;padding:5px 10px;">가이드 시작</button></div>`).join('')
-  );
-  infoModal.querySelectorAll('[data-start-tut]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tut = TUTORIALS.find((t) => t.id === btn.dataset.startTut);
-      infoModal.close();
-      if (tut) tutorialEngine.start(tut);
-    });
-  });
-});
-
-document.getElementById('manual-changelog-btn')?.addEventListener('click', () => {
-  openInfoModal(
-    '업데이트 내역',
-    `<div class="sr-summary-card"><strong>SceneLog v1.2.21 기준</strong><p class="sr-help">• 모바일 4열 2단 배치 탭 및 상단 고정 안내 문구 제거<br>• 인물 풀네임·별명(aliases) 자동 매칭<br>• 공홈 TypeSafe Jev 실시간 모델 목록 + 기본 버전 병합<br>• 서사 중심일 때 불필요한 NPC 개입 완화</p></div>`
-  );
+document.getElementById('manual-changelog-btn')?.addEventListener('click', async () => {
+  openInfoModal('업데이트 내역 불러오는 중…', '<p class="sr-help">원본 GitHub(chatsi-svg/Scenelog)에서 최신 버전과 변경 내역을 확인하고 있습니다…</p>');
+  try {
+    const base = 'https://raw.githubusercontent.com/chatsi-svg/Scenelog/main';
+    const [extRes, plgRes, logRes] = await Promise.all([
+      fetch(`${base}/manifest.json`, { cache: 'no-store' }),
+      fetch(`${base}/server-plugin/package.json`, { cache: 'no-store' }),
+      fetch(`${base}/CHANGELOG.md`, { cache: 'no-store' }),
+    ]);
+    const extVer = extRes.ok ? (await extRes.json()).version : '확인 불가';
+    const plgVer = plgRes.ok ? (await plgRes.json()).version : '확인 불가';
+    let latestSection = '';
+    if (logRes.ok) {
+      const md = await logRes.text();
+      const blocks = md.split(/\n(?=##\s)/);
+      const first = blocks.find((b) => b.trim().startsWith('## ')) || md.slice(0, 900);
+      latestSection = first.trim().slice(0, 1000);
+    }
+    openInfoModal(
+      '최신 버전 및 업데이트 내역',
+      `<div class="sr-summary-card">
+        <div><strong>현재 확장 최신 버전:</strong> v${escapeHtml(extVer)}</div>
+        <div><strong>현재 서버 플러그인 최신 버전:</strong> v${escapeHtml(plgVer)}</div>
+      </div>
+      ${latestSection ? `<pre style="white-space:pre-wrap;font-size:12px;line-height:1.55;">${escapeHtml(latestSection)}</pre>` : '<p class="sr-help">CHANGELOG를 불러오지 못했습니다.</p>'}`
+    );
+  } catch {
+    openInfoModal(
+      '업데이트 내역',
+      '<div class="sr-summary-card"><strong>오프라인 / 연결 실패</strong><p class="sr-help">GitHub 원본 저장소에서 최신 버전 정보를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.</p></div>'
+    );
+  }
 });
 
 document.querySelectorAll('[data-copy-target]').forEach((btn) => {
