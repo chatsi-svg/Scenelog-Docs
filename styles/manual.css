@@ -556,13 +556,51 @@ dialog#sr-position-dialog::backdrop {
 }
 
 @media (max-width: 640px) {
+  body {
+    background-size: auto, 220px auto;
+    background-attachment: scroll;
+  }
+  .manual-topbar {
+    padding: 7px 10px;
+    gap: 6px;
+  }
+  .manual-brand { font-size: 13px; }
   .manual-badge { display: none; }
+  .manual-btn { padding: 5px 8px; font-size: 11px; }
   .manual-btn span { display: none; }
-  .manual-btn { padding: 6px 8px; }
-  .manual-stage { padding: 6px; }
+  .manual-garland { height: 14px; padding: 0 4px; }
+  .manual-garland .bulb { width: 7px; height: 10px; }
+
+  .manual-hero { padding: 10px 8px 2px; }
+  .manual-hero-card { padding: 14px 12px; border-radius: 16px; outline-offset: -5px; }
+  .manual-hero-top { flex-direction: row; text-align: left; gap: 10px; margin-bottom: 10px; }
+  .manual-hero-mascot { width: 56px; height: 56px; border-radius: 14px; padding: 4px; }
+  .manual-hero-top h1 { font-size: 17px; margin-bottom: 3px; }
+  .manual-hero-desc { font-size: 12px; line-height: 1.45; }
+  .manual-install-grid { grid-template-columns: 1fr; gap: 8px; }
+  .manual-install-box { padding: 10px; font-size: 11.5px; }
+
+  .manual-stage { padding: 6px 6px 40px; }
   #scene-reader-dialog.sr-dialog-host {
     width: 100%;
-    height: 100%;
-    border-radius: 12px;
+    border-radius: 14px;
+  }
+  #scene-reader-dialog .sr-decision-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  #scene-reader-dialog .sr-character-modal {
+    padding: 8px;
+  }
+  #scene-reader-dialog .sr-character-modal-panel {
+    width: calc(100vw - 16px);
+    max-height: 86dvh;
+    padding: 12px;
+  }
+  .manual-header-callout {
+    margin: 6px 8px 0;
+    font-size: 11px;
+    padding: 6px 8px;
   }
 }

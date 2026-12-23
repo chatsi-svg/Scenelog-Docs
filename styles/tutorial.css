@@ -58,3 +58,22 @@
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-2px); }
 }
+
+@media (max-width: 640px) {
+  .tutorial-pin {
+    max-width: calc(100vw - 20px);
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+  .tutorial-bar {
+    width: calc(100vw - 16px);
+    bottom: 8px;
+    padding: 7px 10px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tutorial-bar-title {
+    font-size: 11px;
+  }
+}
