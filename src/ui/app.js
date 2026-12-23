@@ -728,6 +728,8 @@ function bindCharacterEditor() {
   document.getElementById('sr-persona-new')?.addEventListener('click', () => openEditor('persona', '페르소나'));
   document.getElementById('sr-npc-sheet-new')?.addEventListener('click', () => openEditor('npc', 'NPC'));
   closeBtn?.addEventListener('click', closeEditor);
+  modalWrap.addEventListener('click', (e) => { if (e.target === modalWrap) closeEditor(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modalWrap.hidden) closeEditor(); });
 
   document.getElementById('sr-character-read-sheet')?.addEventListener('click', () => {
     const sum = document.getElementById('sr-character-sheet-summary');

@@ -6,6 +6,7 @@ export function createTutorialEngine({ root, onFinish }) {
   let overlay = null;
   let bar = null;
   let cleanupListener = null;
+  let pendingTimer = null;
 
   function ensureElements() {
     if (!overlay) {
@@ -87,7 +88,10 @@ export function createTutorialEngine({ root, onFinish }) {
     bar.querySelector('[data-tut="stop"]')?.addEventListener('click', () => stop(false));
 
     const advance = () => {
-      setTimeout(() => {
+      if (pendingTimer) clearTimeout(pendingTimer);
+      pendingTimer = setTimeout(() => {
+        pendingTimer = null;
+        if (!activeTutorial) return;
         stepIndex += 1;
         renderStep();
       }, 120);
@@ -105,6 +109,10 @@ export function createTutorialEngine({ root, onFinish }) {
   }
 
   function stop(completed = false) {
+    if (pendingTimer) {
+      clearTimeout(pendingTimer);
+      pendingTimer = null;
+    }
     clearStepListener();
     if (overlay) overlay.hidden = true;
     if (bar) bar.hidden = true;
