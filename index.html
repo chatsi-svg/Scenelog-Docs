@@ -37,6 +37,32 @@
     </nav>
   </header>
 
+  <section class="manual-hero" aria-label="씬로그 소개 및 설치 안내">
+    <div class="manual-hero-card">
+      <div class="manual-hero-top">
+        <img src="./assets/mascot-face.webp" alt="씬로그 끼끼 마스코트" class="manual-hero-mascot" />
+        <div>
+          <h1>씬로그 (SceneLog)</h1>
+          <p class="manual-hero-desc">SillyTavern에서 대화의 흐름·인물 감정·세계관·장기 기억(100로그)을 자동으로 분석해 알맞은 설정만 골라 넣어주는 스마트 보조 확장입니다.</p>
+        </div>
+      </div>
+      <div class="manual-install-grid">
+        <div class="manual-install-box">
+          <strong>1. 확장 설치 (SillyTavern)</strong>
+          <p>SillyTavern 상단 <b>확장(Extensions) → 확장 설치(Install Extension)</b>에 아래 GitHub 주소를 붙여넣고 설치하세요.</p>
+          <div class="manual-copy-row">
+            <code id="manual-repo-url">https://github.com/chatsi-svg/Scenelog</code>
+            <button type="button" id="manual-copy-repo" class="manual-btn">복사</button>
+          </div>
+        </div>
+        <div class="manual-install-box">
+          <strong>2. 서버 플러그인 설치</strong>
+          <p>확장 설치 후 <b>씬로그 설정 → 서버 플러그인 설치/업데이트</b>를 진행하고 <b>SillyTavern을 재시작</b>하면 임베딩·저장소·Jev 연결이 활성화됩니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <main id="manual-stage" class="manual-stage">
     <dialog id="scene-reader-dialog" class="sr-dialog-host" open></dialog>
   </main>
