@@ -1,0 +1,60 @@
+.tutorial-pin {
+  position: fixed;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(280px, calc(100vw - 24px));
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--SmartThemeQuoteColor);
+  color: #14151a;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  animation: tutPulse 1.4s ease-in-out infinite;
+}
+
+.tutorial-num {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.tutorial-arrow {
+  font-weight: 900;
+}
+
+.tutorial-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--SmartThemeQuoteColor);
+  background: var(--manual-topbar-bg);
+  color: var(--SmartThemeBodyColor);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  max-width: calc(100vw - 20px);
+}
+
+.tutorial-bar-title {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tutorial-bar-actions {
+  display: flex;
+  gap: 5px;
+}
+
+@keyframes tutPulse {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}

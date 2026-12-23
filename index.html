@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SceneLog 인터랙티브 공식 매뉴얼</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="./styles/scenelog-ui.css" />
+  <link rel="stylesheet" href="./styles/manual.css" />
+  <link rel="stylesheet" href="./styles/tutorial.css" />
+</head>
+<body>
+  <header class="manual-topbar" aria-label="매뉴얼 공통 메뉴">
+    <div class="manual-topbar-left">
+      <span class="manual-brand"><i class="fa-solid fa-book-open"></i> SceneLog Manual</span>
+      <span class="manual-badge">가상 체험 · v1.2.21 기준</span>
+    </div>
+    <nav class="manual-topbar-actions">
+      <button id="manual-search-btn" type="button" class="manual-btn" title="기능 검색">
+        <i class="fa-solid fa-magnifying-glass"></i><span>검색</span>
+      </button>
+      <button id="manual-guide-btn" type="button" class="manual-btn" title="따라하기 가이드 목록">
+        <i class="fa-solid fa-route"></i><span>가이드</span>
+      </button>
+      <button id="manual-changelog-btn" type="button" class="manual-btn" title="업데이트 내역">
+        <i class="fa-solid fa-clock-rotate-left"></i><span>업데이트</span>
+      </button>
+      <button id="manual-reset-btn" type="button" class="manual-btn" title="화면 초기화">
+        <i class="fa-solid fa-rotate-left"></i><span>초기화</span>
+      </button>
+      <button id="manual-theme-btn" type="button" class="manual-btn" title="테마 변경">
+        <i class="fa-solid fa-circle-half-stroke"></i><span>테마</span>
+      </button>
+      <a href="https://github.com/chatsi-svg/Scenelog" target="_blank" rel="noopener noreferrer" class="manual-btn manual-link" title="원본 GitHub 저장소">
+        <i class="fa-brands fa-github"></i><span>GitHub</span>
+      </a>
+    </nav>
+  </header>
+
+  <main id="manual-stage" class="manual-stage">
+    <dialog id="scene-reader-dialog" class="sr-dialog-host" open></dialog>
+  </main>
+
+  <dialog id="manual-info-dialog" class="manual-modal"></dialog>
+
+  <script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>
