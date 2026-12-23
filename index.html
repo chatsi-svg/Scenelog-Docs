@@ -33,10 +33,59 @@
   </header>
 
   <div class="manual-garland" aria-hidden="true">
-    <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb warm"></span>
-    <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb warm"></span>
-    <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb warm"></span>
-    <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb warm"></span>
+    <svg class="garland-svg" viewBox="0 0 1200 76" preserveAspectRatio="none">
+      <!-- 물결 모양 초록 솔잎/모피 틴셀 갈란드 2겹 -->
+      <path class="tinsel-base" d="M0,8 Q150,58 300,14 T600,14 T900,14 T1200,8" />
+      <path class="tinsel-fluff" d="M0,8 Q150,58 300,14 T600,14 T900,14 T1200,8" />
+      <path class="tinsel-sparkle" d="M0,8 Q150,58 300,14 T600,14 T900,14 T1200,8" />
+      <!-- 갈란드를 감싸는 전선 -->
+      <path class="wire-wrap" d="M0,12 Q75,45 150,34 T300,14 T450,36 T600,14 T750,36 T900,14 T1050,36 T1200,12" />
+      <!-- 주렁주렁 달린 오너먼트 (방울·리본·별) -->
+      <g class="ornaments">
+        <line x1="150" y1="35" x2="150" y2="50" stroke="#7d6431" stroke-width="2" />
+        <circle cx="150" cy="57" r="10" fill="#d93b2b" stroke="#ffd24d" stroke-width="2" />
+        <circle cx="147" cy="54" r="2.5" fill="#ffb8b0" opacity="0.8" />
+
+        <polygon points="300,10 304,20 315,20 306,26 310,36 300,30 290,36 294,26 285,20 296,20" fill="#ffd24d" stroke="#a33b2b" stroke-width="1.5" />
+
+        <line x1="450" y1="35" x2="450" y2="50" stroke="#7d6431" stroke-width="2" />
+        <circle cx="450" cy="57" r="10" fill="#ffd24d" stroke="#fff7d6" stroke-width="2" />
+        <circle cx="447" cy="54" r="2.5" fill="#ffffff" opacity="0.85" />
+
+        <!-- 중앙 큰 빨간 리본 & 황금 방울 -->
+        <path d="M584,14 C575,4 590,2 600,13 C610,2 625,4 616,14 C622,22 608,24 600,16 C592,24 578,22 584,14 Z" fill="#d93b2b" stroke="#ffd24d" stroke-width="1.5" />
+        <circle cx="600" cy="36" r="11" fill="#ffd24d" stroke="#a33b2b" stroke-width="2" />
+
+        <line x1="750" y1="35" x2="750" y2="50" stroke="#7d6431" stroke-width="2" />
+        <circle cx="750" cy="57" r="10" fill="#d93b2b" stroke="#ffd24d" stroke-width="2" />
+        <circle cx="747" cy="54" r="2.5" fill="#ffb8b0" opacity="0.8" />
+
+        <polygon points="900,10 904,20 915,20 906,26 910,36 900,30 890,36 894,26 885,20 896,20" fill="#ffd24d" stroke="#a33b2b" stroke-width="1.5" />
+
+        <line x1="1050" y1="35" x2="1050" y2="50" stroke="#7d6431" stroke-width="2" />
+        <circle cx="1050" cy="57" r="10" fill="#3a7d4c" stroke="#ffd24d" stroke-width="2" />
+        <circle cx="1047" cy="54" r="2.5" fill="#b7f0c5" opacity="0.75" />
+      </g>
+      <!-- 갈란드를 감싸며 반짝이는 알전구들 -->
+      <g class="garland-bulbs">
+        <circle class="bulb red" cx="60" cy="22" r="6" />
+        <circle class="bulb gold" cx="115" cy="33" r="6.5" />
+        <circle class="bulb warm" cx="190" cy="31" r="6" />
+        <circle class="bulb green" cx="250" cy="20" r="6.5" />
+        <circle class="bulb red" cx="355" cy="22" r="6.5" />
+        <circle class="bulb warm" cx="410" cy="33" r="6" />
+        <circle class="bulb gold" cx="490" cy="31" r="6.5" />
+        <circle class="bulb red" cx="545" cy="21" r="6" />
+        <circle class="bulb green" cx="655" cy="21" r="6.5" />
+        <circle class="bulb warm" cx="710" cy="33" r="6" />
+        <circle class="bulb red" cx="790" cy="31" r="6.5" />
+        <circle class="bulb gold" cx="845" cy="20" r="6" />
+        <circle class="bulb warm" cx="955" cy="22" r="6.5" />
+        <circle class="bulb red" cx="1010" cy="33" r="6" />
+        <circle class="bulb gold" cx="1090" cy="31" r="6.5" />
+        <circle class="bulb green" cx="1145" cy="19" r="6" />
+      </g>
+    </svg>
   </div>
 
   <section class="manual-hero" aria-label="씬로그 소개 및 설치 안내">
