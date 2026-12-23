@@ -44,6 +44,8 @@ function renderDialog() {
   populateMockData();
   renderStoredCharacters();
   bindMockPopups();
+  bindAllSettingsButtons();
+  void mountOriginal100Log();
   injectHelpButtons(dialog);
   updateNarrowState();
 }
@@ -55,24 +57,6 @@ function injectHeaderEnhancements() {
     callout.className = 'manual-header-callout';
     callout.innerHTML = '<strong>모델별 보정(잼 / 긂 / 끔)</strong> · <strong>잼</strong>: 집통소 억누르기 · <strong>긂</strong>: 긍정편향 누르기 · <strong>끔</strong>: 보정 없음';
     header.insertAdjacentElement('afterend', callout);
-  }
-  const embBtn = document.getElementById('sr-embedding-rebuild');
-  if (embBtn && !document.getElementById('sr-embedding-run-mock')) {
-    const runBtn = document.createElement('button');
-    runBtn.id = 'sr-embedding-run-mock';
-    runBtn.type = 'button';
-    runBtn.className = 'sr-icon-button sr-embedding-button';
-    runBtn.title = '실행 화면 열기';
-    runBtn.textContent = '실행';
-    runBtn.addEventListener('click', () => {
-      const statusPanel = document.getElementById('sr-current-status-panel');
-      if (!statusPanel) return;
-      statusPanel.hidden = !statusPanel.hidden;
-      if (!statusPanel.hidden) {
-        statusPanel.innerHTML = `<div class="sr-summary-card"><strong>실행 화면 · 현재 상태 (가상 예시)</strong><p class="sr-help">채팅방: ${state.chatRoom} · 장면: ${state.sceneSummary}</p><div class="sr-decision-row"><span>Jev 판독</span><strong>완료 (가상)</strong></div><div class="sr-decision-row"><span>임베딩</span><strong>현대 한국 (18개) · 인물 (6개) 준비됨</strong></div><div class="sr-decision-row"><span>설명</span><strong>실제 확장에서는 현재 턴의 판독·주입 실행 흐름과 오류 여부를 이 아래 영역에서 바로 확인합니다.</strong></div></div>`;
-      }
-    });
-    embBtn.insertAdjacentElement('afterend', runBtn);
   }
 }
 
@@ -372,18 +356,7 @@ function populateMockData() {
   fillRows('sr-stored-state', [['채팅방', state.chatRoom], ['활성 세계관', s.worldChars]]);
   setText('sr-prompt-preview', state.macroPreview);
   const backlogSettingsStatus = document.getElementById('sr-backlog-settings-status');
-  if (backlogSettingsStatus) backlogSettingsStatus.textContent = '100로그 설정 예시 (가상)';
-  const backlogSettingsSlot = document.getElementById('sr-backlog-settings-slot');
-  if (backlogSettingsSlot) {
-    backlogSettingsSlot.innerHTML = `
-      <div class="hundredlog-settings-block">
-        <h4>100로그 기본 설정</h4>
-        <label class="checkbox_label"><input id="hundredlog-auto-memory" type="checkbox" checked><span><strong>자동 기억 수집</strong></span></label>
-        <label class="checkbox_label"><input id="hundredlog-review-enabled" type="checkbox" checked><span><strong>답변 검수 사용</strong></span></label>
-        <label>기억 주입 개수</label>
-        <select class="text_pole"><option>관련 기억 최대 5개</option><option>관련 기억 최대 10개</option></select>
-      </div>`;
-  }
+  if (backlogSettingsStatus) backlogSettingsStatus.textContent = '';
 
   const worldSelect = document.getElementById('sr-world-profile');
   if (worldSelect) {
@@ -393,14 +366,166 @@ function populateMockData() {
     worldSelect.value = state.worldProfile;
   }
 
-  const backlogSlot = document.getElementById('sr-backlog-management-slot');
   const backlogStatus = document.getElementById('sr-backlog-screen-status');
-  if (backlogStatus) backlogStatus.textContent = `가상 기억 3건 로드됨 · 채팅방: ${state.chatRoom}`;
-  if (backlogSlot) {
-    backlogSlot.innerHTML = `<div class="sr-summary-card"><h3>저장된 기억 목록 (예시)</h3>${state.memories
-      .map((m) => `<div style="margin-bottom:8px;"><strong>${m.title}</strong> <span class="sr-help">(${m.tag})</span><div class="sr-help">${m.text}</div></div>`)
-      .join('')}</div>`;
+  if (backlogStatus) backlogStatus.textContent = '';
+}
+
+async function mountOriginal100Log() {
+  const mainSlot = document.getElementById('sr-backlog-management-slot');
+  const settingsSlot = document.getElementById('sr-backlog-settings-slot');
+  if (!mainSlot && !settingsSlot) return;
+  try {
+    const res = await fetch('./src/vendor/100log/settings.html');
+    if (!res.ok) return;
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const memoryView = doc.getElementById('hundredlog-view-memory');
+    const translationTools = doc.getElementById('hundredlog-translation-tools');
+    const settingsView = doc.getElementById('hundredlog-view-settings');
+    if (mainSlot) {
+      mainSlot.innerHTML = '';
+      if (translationTools) mainSlot.appendChild(document.importNode(translationTools, true));
+      if (memoryView) {
+        memoryView.hidden = false;
+        mainSlot.appendChild(document.importNode(memoryView, true));
+      }
+      const factsEl = mainSlot.querySelector('#hundredlog-facts');
+      const countEl = mainSlot.querySelector('#hundredlog-count');
+      if (countEl) countEl.textContent = `${state.memories.length}개`;
+      if (factsEl) {
+        factsEl.innerHTML = state.memories
+          .map((m) => `<div class="hundredlog-fact-item"><div><strong>${m.title}</strong> <small>(${m.tag})</small></div><p>${m.text}</p></div>`)
+          .join('');
+      }
+    }
+    if (settingsSlot && settingsView) {
+      settingsSlot.innerHTML = '';
+      settingsView.hidden = false;
+      settingsSlot.appendChild(document.importNode(settingsView, true));
+      const profileSelect = settingsSlot.querySelector('#hundredlog-translation-profile');
+      if (profileSelect) profileSelect.innerHTML = '<option>현재 연결 프로필 사용 (예시)</option>';
+    }
+  } catch { /* ignore */ }
+}
+
+function bindAllSettingsButtons() {
+  // 씬판독기 설정: 각 상자(기본 동작 / 주입 위치 / 세부 기능 설정 / 진행 관리)마다 간단한 설명 추가
+  const sceneSection = document.getElementById('sr-settings-scene');
+  if (sceneSection) {
+    const cardNotes = {
+      '기본 동작': '자동 판독 여부와 AI가 참고할 최근 대화 턴 수를 정합니다.',
+      '주입 위치': '씬판독기·세계관·인물·100로그 지시문이 프롬프트의 어느 자리에 들어갈지 정합니다.',
+      '세부 기능 설정': '각 기능 탭(전개·갈등·인물)으로 바로 이동해 세부 옵션을 조절합니다.',
+      '진행 관리': '저장 파일은 그대로 두고, 현재 진행 중인 사건이나 임시 NPC만 깔끔하게 종료합니다.',
+    };
+    sceneSection.querySelectorAll('.sr-settings-card').forEach((card) => {
+      const h3 = card.querySelector('h3');
+      const noteText = h3 ? cardNotes[h3.textContent.trim()] : '';
+      if (noteText && !card.querySelector('.manual-card-note')) {
+        const p = document.createElement('p');
+        p.className = 'manual-inline-help manual-card-note';
+        p.style.cssText = 'margin:4px 0 8px;padding:6px 9px;';
+        p.textContent = noteText;
+        h3.insertAdjacentElement('afterend', p);
+      }
+    });
   }
+
+  // 통합관리설정: 연결 방식 / 임베딩 방식 전환
+  const jevConn = document.getElementById('sr-jev-connection');
+  jevConn?.addEventListener('change', () => {
+    const nano = jevConn.value === 'nanogpt';
+    const tsEl = document.getElementById('sr-jev-typesafe');
+    const ngEl = document.getElementById('sr-jev-nanogpt');
+    if (tsEl) tsEl.hidden = nano;
+    if (ngEl) ngEl.hidden = !nano;
+  });
+
+  const retProvider = document.getElementById('sr-retrieval-provider');
+  retProvider?.addEventListener('change', () => {
+    const isLocal = retProvider.value === 'transformers';
+    const keyRow = document.getElementById('sr-retrieval-key-row');
+    const keySave = document.getElementById('sr-retrieval-key-save');
+    const modelRow = document.getElementById('sr-retrieval-model-row');
+    if (keyRow) keyRow.hidden = isLocal;
+    if (keySave) keySave.hidden = isLocal;
+    if (modelRow) modelRow.hidden = isLocal;
+  });
+
+  // 설정 안 모든 버튼 팝업 + 팝업 내부 버튼 설명 연결
+  const popupButtons = [
+    ['sr-plugin-update-button', '서버 플러그인 업데이트', '<p>GitHub에서 최신 서버 플러그인을 내려받아 설치합니다. 완료 후 SillyTavern을 재시작하면 반영됩니다.</p><div class="sr-action-row"><button type="button" class="menu_button" data-pop-info="최신 버전(v1.1.18)을 확인하고 자동 업데이트합니다.">업데이트 확인 (예시)</button></div>'],
+    ['sr-official-jev-models-refresh', '공홈 Jev 모델 불러오기', '<p>TypeSafe 공홈에서 현재 사용 가능한 Jev 모델 목록(최신 자동, 프리뷰, 1.16 등)을 불러옵니다.</p>'],
+    ['sr-nano-jev-models-refresh', '나노GPT Jev 모델 불러오기', '<p>나노GPT에서 지원하는 Jev 모델 목록을 불러옵니다.</p>'],
+    ['sr-jev-save', 'TypeSafe Jev 키 저장', '<p>입력한 API 키로 연결을 확인한 뒤 서버 플러그인에 안전하게 저장합니다.</p>'],
+    ['sr-jev-test', '저장된 키 연결 확인', '<p>서버에 저장된 TypeSafe Jev 키가 정상 작동하는지 테스트합니다.</p>'],
+    ['sr-nano-jev-save', '나노GPT 키 저장', '<p>입력한 나노GPT API 키를 확인한 뒤 서버에 저장합니다.</p>'],
+    ['sr-nano-jev-test', '나노GPT 키 연결 확인', '<p>저장된 나노GPT 키로 Jev 호출이 되는지 테스트합니다.</p>'],
+    ['sr-reasoner-refresh', '연결 프로필 새로고침', '<p>SillyTavern에 저장된 API 연결 프로필 목록을 다시 불러옵니다.</p>'],
+    ['sr-reasoner-test', '확장 연결모델 확인', '<p>선택한 연결 프로필로 감정·상황 분석 호출이 정상 작동하는지 테스트합니다.</p>'],
+    ['sr-retrieval-key-save', '임베딩 API 키 저장', '<p>선택한 임베딩 서비스(Gemini / NanoGPT 등)의 API 키를 서버에 저장합니다.</p>'],
+    ['sr-retrieval-test', '임베딩 연결 확인', '<p>현재 선택한 임베딩 서비스가 정상 작동하는지 테스트합니다.</p>'],
+    ['sr-embedding-status-check', '임베딩 현황 확인', '<p>현재 채팅방에서 사용 중인 세계관·인물 파일의 임베딩 완료 상태를 보여줍니다.</p><div class="sr-decision-row"><span>현대 한국</span><strong>18 / 18 완료</strong></div><div class="sr-decision-row"><span>김그남 · 김챗시 · 박조연</span><strong>6 / 6 완료</strong></div><div class="sr-action-row" style="margin-top:8px;"><button type="button" class="menu_button" data-pop-info="누락되거나 실패한 항목만 골라 다시 임베딩합니다.">누락 항목만 재시도</button></div>'],
+    ['sr-embedding-full-rebuild', '전체 임베딩 다시 만들기', '<p>기존 임베딩 캐시를 비우고 현재 세계관·인물 전체를 처음부터 다시 임베딩합니다.</p><div class="sr-action-row"><button type="button" class="menu_button" data-pop-info="전체 임베딩 재생성을 시작합니다. 무료 키 사용 시 속도를 조절해 끊김 없이 진행합니다.">재생성 시작 (예시)</button></div>'],
+    ['sr-clear-diagnostics', '진단 기록 비우기', '<p>화면에 쌓인 실행 기록과 오류 로그만 가볍게 비웁니다. 저장된 인물·세계관·기억은 지워지지 않습니다.</p>'],
+    ['sr-backup-create', '지금 백업', '<p>현재 채팅방과 전체 씬로그 설정·인물·세계관 데이터를 백업 파일로 저장합니다.</p><div class="sr-action-row"><button type="button" class="menu_button" data-pop-info="백업 파일을 PC나 폰으로 내려받습니다.">백업 다운로드 (예시)</button></div>'],
+    ['sr-arm-ooc-debug', '다음 OOC에 직전 주입문 유지', '<p>원래 OOC만 입력하면 판독을 건너뛰지만, 이 버튼을 누르면 다음 OOC 1회에 한해 직전 주입문을 유지해 테스트할 수 있습니다.</p>'],
+    ['sr-reset-event', '현재 사건 종료', '<p>저장된 세계관이나 설정 파일은 유지하고, 현재 진행 중이던 사건 흐름만 깔끔하게 끝냅니다.</p>'],
+    ['sr-reset-current-npc', '현재 일반 NPC 종료', '<p>등록된 NPC 파일은 지우지 않고, 현재 장면에 붙어 있던 임시 NPC 진행만 종료합니다.</p>'],
+  ];
+
+  for (const [id, title, body] of popupButtons) {
+    document.getElementById(id)?.addEventListener('click', () => {
+      const m = openStoryDialog(title, body);
+      m.querySelectorAll('[data-pop-info]').forEach((b) => {
+        b.addEventListener('click', () => {
+          let tip = m.querySelector('.manual-pop-tip');
+          if (!tip) {
+            tip = document.createElement('p');
+            tip.className = 'manual-inline-help manual-pop-tip';
+            tip.style.marginTop = '8px';
+            m.querySelector('.sr-story-body')?.appendChild(tip);
+          }
+          tip.textContent = b.dataset.popInfo;
+        });
+      });
+    });
+  }
+
+  // 세부 기능 설정 이동 버튼
+  dialog.querySelectorAll('[data-sr-open-feature]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.srOpenFeature;
+      dialog.querySelector('#sr-workspace-scene')?.click();
+      dialog.querySelector(`[data-sr-tab="${tab}"]`)?.click();
+    });
+  });
+
+  // 프리셋 배치 슬롯 버튼들도 팝업 열리게 연결
+  dialog.querySelectorAll('[data-sr-preset-slot], #sr-preset-slot-manage, .sr-preset-slot-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = openStoryDialog(
+        '프리셋 배치 위치 선택',
+        `<p>SillyTavern 프리셋에서 이 항목을 어느 위치(예: 시스템 프롬프트 뒤, 세계관 앞 등)에 넣을지 고릅니다.</p>
+         <div class="sr-action-row">
+           <button type="button" class="menu_button" data-pop-info="프리셋의 기본 권장 위치에 자동으로 배치합니다.">기본 위치 사용</button>
+           <button type="button" class="menu_button" data-pop-info="프리셋 안의 원하는 프롬프트 항목 위/아래로 직접 지정합니다.">직접 위치 지정</button>
+         </div>`
+      );
+      m.querySelectorAll('[data-pop-info]').forEach((b) => {
+        b.addEventListener('click', () => {
+          let tip = m.querySelector('.manual-pop-tip');
+          if (!tip) {
+            tip = document.createElement('p');
+            tip.className = 'manual-inline-help manual-pop-tip';
+            tip.style.marginTop = '8px';
+            m.querySelector('.sr-story-body')?.appendChild(tip);
+          }
+          tip.textContent = b.dataset.popInfo;
+        });
+      });
+    });
+  });
 }
 
 let activeRecordKind = 'character';

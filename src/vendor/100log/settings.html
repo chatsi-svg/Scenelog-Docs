@@ -1,0 +1,126 @@
+<section id="hundredlog" class="inline-drawer">
+  <div class="inline-drawer-toggle inline-drawer-header"><b id="hundredlog-title">100LOG</b><div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div></div>
+  <div class="inline-drawer-content hundredlog-panel">
+    <div class="hundredlog-overview">
+      <div><strong>최근 대화의 흐름을 기억해요</strong><p class="hundredlog-help">새 기억은 설정한 턴마다 · 미해결 기억은 매 턴 확인</p></div>
+      <label class="hundredlog-toggle"><input id="hundredlog-auto-memory" type="checkbox"><span>사용</span></label>
+    </div>
+    <section id="hundredlog-translation-tools" class="hundredlog-translation-tools" aria-labelledby="hundredlog-translation-title">
+      <span id="hundredlog-translation-title" class="hundredlog-sr-only">한국어 번역</span>
+      <div class="hundredlog-row hundredlog-translation-controls">
+        <select id="hundredlog-translation-provider" aria-label="한국어 번역 방식"><option value="profile">AI 연결 프로필</option><option value="google">Google 번역</option></select>
+        <button type="button" id="hundredlog-translate-all" class="menu_button">전체 번역</button><button type="button" id="hundredlog-translate-missing" class="menu_button">미번역만</button><button type="button" id="hundredlog-translate-stop" class="menu_button" hidden>중단</button><span id="hundredlog-translation-count" class="hundredlog-muted"></span>
+      </div>
+      <details class="hundredlog-translation-info"><summary>번역 안내</summary><p id="hundredlog-translation-help" class="hundredlog-help">기억은 원문 RP 서술의 언어로 수집해요. 한국어 번역은 화면 표시용이며, AI 주입·검수에는 저장 원문을 사용해요.</p></details>
+      <p id="hundredlog-translation-status" class="hundredlog-help" role="status" aria-live="polite" hidden></p>
+    </section>
+    <p id="hundredlog-storage-status" class="hundredlog-help" role="status" hidden></p><button type="button" id="hundredlog-storage-retry" class="menu_button" hidden>저장 재시도</button>
+    <nav class="hundredlog-tabs" aria-label="100LOG 메뉴">
+      <button type="button" id="hundredlog-tab-memory" class="hundredlog-tab" aria-pressed="true" aria-controls="hundredlog-view-memory">검수 규칙</button>
+      <button type="button" id="hundredlog-tab-settings" class="hundredlog-tab" aria-pressed="false" aria-controls="hundredlog-view-settings">설정</button>
+    </nav>
+    <div id="hundredlog-view-memory" class="hundredlog-view" role="region" aria-labelledby="hundredlog-tab-memory">
+      <section id="hundredlog-review-report" class="hundredlog-review-report" aria-label="이번 답변에서 한 일" aria-live="polite"></section>
+      <div class="hundredlog-section-title"><strong>현재 규칙</strong><span id="hundredlog-count"></span></div>
+      <div class="hundredlog-row hundredlog-quick-actions"><button type="button" id="hundredlog-sync-now" class="menu_button">새 대화 갱신</button><button type="button" id="hundredlog-review-omissions" class="menu_button" title="기존 기억을 유지하고 최근 100개 대화에서 빠진 내용을 다시 확인합니다. AI 호출이 발생합니다.">누락 재확인</button><button type="button" id="hundredlog-undo-last" class="menu_button">최근 갱신 취소</button></div>
+      <p id="hundredlog-collection-status" class="hundredlog-help" role="status" aria-live="polite" hidden></p>
+      <details id="hundredlog-pending-proposals" hidden><summary>검토 대기 제안</summary><div id="hundredlog-proposal-list"></div></details>
+      <div id="hundredlog-facts" class="hundredlog-list"></div>
+      <details class="hundredlog-fold hundredlog-compose"><summary>+ 규칙 직접 추가 · 갱신</summary>
+        <label for="hundredlog-newfact" class="hundredlog-label">검수할 내용</label>
+        <div class="hundredlog-add"><textarea id="hundredlog-newfact" rows="2" placeholder="예: 서연의 왼쪽 손목에는 오래된 흉터가 있다."></textarea><select id="hundredlog-replaces" class="hundredlog-select" aria-label="기존 기억 갱신 대상"></select><button type="button" id="hundredlog-add" class="menu_button">저장</button></div>
+        <p class="hundredlog-help">직접 추가한 기억은 잠금 상태로 저장해요.</p>
+      </details>
+    </div>
+    <div id="hundredlog-view-settings" class="hundredlog-view" role="region" aria-labelledby="hundredlog-tab-settings" hidden>
+      <div class="hundredlog-activity"><strong>최근 작업</strong><span id="hundredlog-activity">아직 기록된 작업이 없어요.</span></div>
+      <section class="hundredlog-settings-block">
+        <div class="hundredlog-section-title"><strong>규칙 수집</strong></div>
+        <div id="hundredlog-translation-profile-setting"><label for="hundredlog-translation-profile" class="hundredlog-label">AI 한국어 번역용 프로필</label><select id="hundredlog-translation-profile" class="text_pole hundredlog-profile-select"></select></div>
+        <div class="hundredlog-setting-grid">
+          <label for="hundredlog-collection-intensity"><span>규칙 수집 강도</span><select id="hundredlog-collection-intensity" class="hundredlog-profile-select"><option value="detailed">세세하게</option><option value="balanced">균형</option><option value="meaningful">의미 중심</option></select></label>
+          <label for="hundredlog-analysis-interval"><span>자동 신규 수집 주기</span><span class="hundredlog-number-field"><input id="hundredlog-analysis-interval" type="number" min="10" step="1" inputmode="numeric"><span>턴마다</span></span></label>
+        </div>
+        <p id="hundredlog-interval-warning" class="hundredlog-help hundredlog-warning" hidden>설정한 턴마다 미수집 구간을 읽고, 기존 기억의 해소는 매 턴 확인합니다.</p>
+        <label class="hundredlog-toggle hundredlog-setting-toggle"><input id="hundredlog-auto-cleanup" type="checkbox"><span>수집 후 규칙 자동 청소</span></label>
+        <div class="hundredlog-setting-grid"><label for="hundredlog-cleanup-threshold"><span>자동 청소 시작 개수</span><span class="hundredlog-number-field"><input id="hundredlog-cleanup-threshold" type="number" min="5" max="40" step="1" inputmode="numeric"><span>개 이상</span></span></label></div>
+        <div class="hundredlog-actions"><button type="button" id="hundredlog-cleanup-now" class="menu_button">지금 청소</button><button type="button" id="hundredlog-cleanup-stop" class="menu_button" hidden>중단</button></div>
+        <label class="hundredlog-toggle hundredlog-setting-toggle"><input id="hundredlog-auto-evict" type="checkbox"><span>기억 한도 초과 시 자동 정리</span></label>
+        <div class="hundredlog-setting-grid"><label for="hundredlog-memory-limit"><span>유지할 기억 개수</span><span class="hundredlog-number-field"><input id="hundredlog-memory-limit" type="number" min="1" max="40" step="1" inputmode="numeric"><span>개</span></span></label></div>
+        <p class="hundredlog-help">한도를 넘으면 기존 기억과 새 후보의 유지 가치를 비교해요. 직접 추가·잠금 기억은 유지해요.</p>
+      </section>
+      <section class="hundredlog-settings-block">
+        <div class="hundredlog-section-title"><strong>집중해서 수집할 항목</strong><button type="button" id="hundredlog-collection-preferences-reset" class="menu_button">기본으로</button></div>
+        <p class="hundredlog-help">여러 개를 선택할 수 있어요. 선택한 항목은 작은 내용도 더 주의해서 수집해요. 선택하지 않은 항목도 기존 수집 기준에 따라 모아요.</p>
+        <div id="hundredlog-collection-focus" class="hundredlog-focus-options" role="group" aria-label="집중해서 수집할 항목"></div>
+        <label for="hundredlog-collection-custom" class="hundredlog-label">추가 수집 기준 · 선택 사항</label>
+        <textarea id="hundredlog-collection-custom" rows="3" maxlength="1000" placeholder="예: 사소한 약속과 새로 알게 된 취향도 자세히 기억해 주세요."></textarea>
+        <p class="hundredlog-help">자동 저장되며 다음 수집부터 적용돼요.</p>
+      </section>
+      <section class="hundredlog-settings-block">
+        <div class="hundredlog-section-title"><strong>수집 제외 구간</strong></div>
+        <p class="hundredlog-help">시작·끝 표시와 그 사이 내용을 빼고 수집해요. 모든 채팅에 적용돼요.</p>
+        <div class="hundredlog-range-inputs">
+          <label><span>시작 표시</span><input id="hundredlog-range-start" type="text" maxlength="500" placeholder="&lt;info&gt;" spellcheck="false" autocomplete="off"></label>
+          <label><span>끝 표시</span><input id="hundredlog-range-end" type="text" maxlength="500" placeholder="&lt;/info&gt;" spellcheck="false" autocomplete="off"></label>
+          <button type="button" id="hundredlog-range-add" class="menu_button">추가</button>
+        </div>
+        <div id="hundredlog-collection-ranges" role="group" aria-label="등록한 수집 제외 구간"></div>
+        <p id="hundredlog-range-feedback" class="hundredlog-help" role="status" aria-live="polite"></p>
+        <p class="hundredlog-help">대소문자·띄어쓰기까지 같아야 해요. 끝 표시가 없으면 이후 내용을 제외해요.</p>
+        <p class="hundredlog-help">다음 수집부터 적용돼요. 원본 대화와 기존 기억은 그대로예요.</p>
+      </section>
+      <section class="hundredlog-settings-block">
+        <div class="hundredlog-section-title"><strong>수집에서 제외된 항목</strong><button type="button" id="hundredlog-collection-exclusions-clear" class="menu_button">내역 지우기</button></div>
+        <p id="hundredlog-collection-exclusions-summary" class="hundredlog-help" aria-live="polite"></p>
+        <p class="hundredlog-help">제외 이유를 확인하고 직접 저장할 수 있어요.</p>
+        <div id="hundredlog-collection-exclusions"></div>
+      </section>
+      <section class="hundredlog-settings-block">
+        <div class="hundredlog-section-title"><strong>인물 이름·별칭 연결</strong></div>
+        <p class="hundredlog-help">같은 사람의 이름·별명을 하나로 연결해요. AI 제안도 승인 후 적용돼요.</p>
+        <div id="hundredlog-identity-tools"></div>
+      </section>
+      <section class="hundredlog-settings-block">
+        <div class="hundredlog-section-title"><strong>잘못 수집된 기억 · 재수집 제외</strong></div>
+        <p class="hundredlog-help">잘못 수집돼 다시 모으지 않을 기억이에요.<br>제외 해제 후 ‘누락 재확인’으로 다시 모아요.</p>
+        <div id="hundredlog-rejected-memories"></div>
+      </section>
+      <section class="hundredlog-settings-block"><div class="hundredlog-fold-title"><strong>JEV 답변 검수 · 선택 사항</strong></div>
+        <label class="hundredlog-toggle hundredlog-setting-toggle"><input id="hundredlog-review-enabled" type="checkbox"><span>JEV로 받은 답변 검수</span></label>
+        <p class="hundredlog-help">기억과 충돌하는 답변을 검사하고 한 번 수정을 요청해요.</p>
+        <p class="hundredlog-help">꺼도 기억 수집·주입은 사용할 수 있어요.</p>
+        <p class="hundredlog-help">검수에는 씬로그 키설정에서 선택한 Jev 연결을 사용해요.</p>
+      </section>
+      <section class="hundredlog-settings-block">
+        <div class="hundredlog-section-title"><strong>이 채팅의 기억</strong></div>
+        <button type="button" id="hundredlog-separate-memory" class="menu_button">이 채팅의 기억 분리하기</button>
+        <div id="hundredlog-memory-scope-choice" class="hundredlog-scope-choice" role="group" tabindex="-1" aria-label="기억 관리 확인" hidden></div>
+        <p id="hundredlog-memory-scope-status" class="hundredlog-help" aria-live="polite"></p>
+        <label for="hundredlog-memory-source" class="hundredlog-label">가져올 기억</label>
+        <select id="hundredlog-memory-source" class="hundredlog-profile-select"></select>
+        <p class="hundredlog-help">선택한 기억으로 이 방의 기억을 교체해요.</p>
+        <div class="hundredlog-actions"><button type="button" id="hundredlog-memory-import" class="menu_button">다른 채팅의 기억 가져오기</button><button type="button" id="hundredlog-memory-reset" class="menu_button">이 채팅 기억 초기화</button></div>
+        <div class="hundredlog-actions"><button type="button" id="hundredlog-shared-memory-reset" class="menu_button">공용 기억만 삭제</button><button type="button" id="hundredlog-character-memory-reset" class="menu_button">이 캐릭터 전체 기억 삭제</button></div>
+      </section>
+      <section id="hundredlog-memory-management" class="hundredlog-settings-block"><div class="hundredlog-fold-title"><strong>기억 관리</strong></div>
+        <p class="hundredlog-help">최근 하이드되지 않은 채팅을 처음부터 다시 수집해요. 자동으로 만든 기존 규칙을 비우며, 직접 추가하거나 잠근 규칙은 유지해요.</p>
+        <div class="hundredlog-row hundredlog-controls"><button type="button" id="hundredlog-extract" class="menu_button">기억 다시 수집</button><button type="button" id="hundredlog-stop" class="menu_button" disabled>수집 중단</button><span id="hundredlog-progress" class="hundredlog-muted"></span></div>
+        <p id="hundredlog-collection-settings-status" class="hundredlog-help" role="status" aria-live="polite" hidden></p>
+      </section>
+      <section class="hundredlog-settings-block hundredlog-diagnostics">
+        <div class="hundredlog-section-title"><strong>마지막 오류</strong></div>
+        <p class="hundredlog-help">마지막 오류 1건만 보관해요. 실패 단계·소요 시간·오류 전달 경로와 확인 가능한 HTTP 코드·호출 위치를 함께 남겨요. 정상 작업은 저장하지 않으며 추가 API 호출과 원문·인물명·키 기록은 없어요.</p>
+        <div class="hundredlog-row hundredlog-diagnostic-actions">
+          <button type="button" id="hundredlog-diagnostics-copy" class="menu_button">오류 복사</button>
+          <button type="button" id="hundredlog-diagnostics-download" class="menu_button">파일 저장</button>
+          <button type="button" id="hundredlog-diagnostics-clear" class="menu_button">기록 지우기</button>
+        </div>
+        <label for="hundredlog-diagnostics-log" class="hundredlog-label">마지막 오류 내용</label>
+        <textarea id="hundredlog-diagnostics-log" rows="10" readonly spellcheck="false" aria-label="마지막 오류 내용"></textarea>
+        <p id="hundredlog-diagnostics-feedback" class="hundredlog-help" role="status"></p>
+        <p class="hundredlog-help">문제가 생기면 ‘오류 복사’로 전달해 주세요. 새로고침해도 마지막 오류는 유지돼요. 서버 내부나 다른 확장 오류 전체를 기록하는 기능은 아니에요.</p>
+      </section>
+    </div>
+  </div>
+</section>
