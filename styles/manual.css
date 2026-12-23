@@ -30,11 +30,14 @@
 html, body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100%;
   min-height: 100%;
   background: var(--manual-bg);
   color: var(--SmartThemeBodyColor);
   font-family: 'BusanDandiMyeongjo', serif;
   font-weight: 400;
+  overflow-x: clip;
 }
 
 button, input, select, textarea {
@@ -274,6 +277,9 @@ body {
 }
 
 .manual-install-box {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   padding: 13px;
   border-radius: 16px;
   border: 1.5px solid rgba(46, 63, 39, 0.18);
@@ -292,9 +298,12 @@ body {
   align-items: center;
   gap: 6px;
   margin-top: 8px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .manual-copy-row code {
+  width: 0;
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
@@ -623,7 +632,7 @@ dialog#sr-position-dialog::backdrop {
   .manual-hero-mascot { width: 56px; height: 56px; border-radius: 14px; padding: 4px; }
   .manual-hero-top h1 { font-size: 17px; margin-bottom: 3px; }
   .manual-hero-desc { font-size: 12px; line-height: 1.45; }
-  .manual-install-grid { grid-template-columns: 1fr; gap: 8px; }
+  .manual-install-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .manual-install-box { padding: 10px; font-size: 11.5px; }
 
   .manual-stage { padding: 6px 6px 32px; width: 100%; overflow-x: hidden; }
