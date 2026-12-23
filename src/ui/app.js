@@ -149,7 +149,7 @@ function bindWorkspaceAndTabs() {
       const target = btn.dataset.srSettingsTab;
       settingsTabs.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
       settingsSections.forEach((sec) => {
-        sec.hidden = sec.id !== `sr-settings-section-${target}`;
+        sec.hidden = sec.id !== `sr-settings-${target}`;
       });
     });
   });
@@ -354,6 +354,8 @@ function populateMockData() {
   fillRows('sr-conflict-quality', [['반복·정체', '없음'], ['유저 대행', '없음']]);
   fillRows('sr-stored-state', [['채팅방', state.chatRoom], ['활성 세계관', s.worldChars]]);
   setText('sr-prompt-preview', state.macroPreview);
+  const backlogSettingsStatus = document.getElementById('sr-backlog-settings-status');
+  if (backlogSettingsStatus) backlogSettingsStatus.textContent = '100로그 설정 예시 (가상)';
   const backlogSettingsSlot = document.getElementById('sr-backlog-settings-slot');
   if (backlogSettingsSlot) {
     backlogSettingsSlot.innerHTML = `
