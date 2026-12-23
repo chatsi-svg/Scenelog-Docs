@@ -32,11 +32,18 @@ export function createTutorialEngine({ root, onFinish }) {
   function positionPin(target) {
     if (!overlay || !target) return;
     const rect = target.getBoundingClientRect();
-    const top = Math.max(8, Math.min(window.innerHeight - 44, rect.top + rect.height / 2 - 16));
-    const preferRight = rect.right + 180 < window.innerWidth;
-    const left = preferRight ? rect.right + 8 : Math.max(8, rect.left - 180);
-    overlay.style.top = `${top}px`;
-    overlay.style.left = `${left}px`;
+    const pinW = overlay.offsetWidth || 220;
+    const pinH = overlay.offsetHeight || 36;
+    const preferRight = rect.right + pinW + 16 < window.innerWidth;
+    if (preferRight) {
+      overlay.style.top = `${Math.max(8, Math.min(window.innerHeight - pinH - 8, rect.top + rect.height / 2 - pinH / 2))}px`;
+      overlay.style.left = `${rect.right + 8}px`;
+    } else {
+      const belowTop = rect.bottom + 8;
+      const top = belowTop + pinH < window.innerHeight - 56 ? belowTop : Math.max(8, rect.top - pinH - 8);
+      overlay.style.top = `${top}px`;
+      overlay.style.left = `${Math.max(8, Math.min(window.innerWidth - pinW - 8, rect.left))}px`;
+    }
   }
 
   function renderStep() {

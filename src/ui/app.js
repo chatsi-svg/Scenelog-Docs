@@ -503,26 +503,91 @@ function bindCharacterEditor() {
   if (!editor || !modalWrap) return;
 
   let editingKind = 'character';
+  let importMode = 'single';
+  const castRow = document.getElementById('sr-character-cast-row');
+  const loreOptions = document.getElementById('sr-character-lore-options');
+  const loreCount = document.getElementById('sr-character-lore-count');
+  const loreStatus = document.getElementById('sr-character-lore-status');
+  const sheetSummary = document.getElementById('sr-character-sheet-summary');
+
+  const populateMockLore = () => {
+    if (loreCount) loreCount.textContent = '(2개 선택 가능)';
+    if (loreStatus) loreStatus.textContent = '현대 한국 로어북 2개 항목을 불러왔습니다.';
+    if (loreOptions) {
+      loreOptions.innerHTML = `
+        <label class="checkbox_label"><input type="checkbox" checked><span>현대 한국 · 카페 (만남 장소)</span></label>
+        <label class="checkbox_label"><input type="checkbox" checked><span>현대 한국 · 김그남/박조연 회사 관계</span></label>`;
+    }
+  };
+
+  let modeNote = document.getElementById('manual-character-mode-note');
+  if (!modeNote && importModes) {
+    modeNote = document.createElement('div');
+    modeNote.id = 'manual-character-mode-note';
+    modeNote.className = 'manual-inline-help';
+    modeNote.style.margin = '6px 0';
+    importModes.insertAdjacentElement('afterend', modeNote);
+  }
+
+  const updateModeNote = () => {
+    if (!modeNote) return;
+    if (editingKind === 'persona') {
+      modeNote.innerHTML = '<strong>페르소나</strong> · 유저 본인이 사용하는 페르소나 시트를 등록할 때 씁니다.';
+    } else if (editingKind === 'npc') {
+      modeNote.innerHTML = '<strong>NPC</strong> · 봇 카드에 없는 조연·단역 인물을 서식으로 만들어 등록할 때 씁니다.';
+    } else if (importMode === 'multi') {
+      modeNote.innerHTML = '<strong>다인 캐릭터</strong> · 한 봇 카드 안에 여러 인물이 들어있을 때(최대 6명) 한 파일로 묶어 관리합니다.';
+    } else {
+      modeNote.innerHTML = '<strong>단일 캐릭터</strong> · 1명짜리 일반 캐릭터 봇 카드를 등록할 때 사용합니다.';
+    }
+  };
+
+  importModes?.querySelectorAll('[data-character-import-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      importMode = btn.dataset.characterImportMode;
+      importModes.querySelectorAll('[data-character-import-mode]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      if (castRow) castRow.hidden = importMode !== 'multi';
+      updateModeNote();
+    });
+  });
+
   const openEditor = (kind, label) => {
     editingKind = kind;
+    importMode = 'single';
     if (titleEl) titleEl.textContent = `${label} 추가`;
-    if (importModes) importModes.hidden = kind !== 'character';
+    if (importModes) {
+      importModes.hidden = kind !== 'character';
+      importModes.querySelectorAll('[data-character-import-mode]').forEach((b) => {
+        const active = b.dataset.characterImportMode === 'single';
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+    }
+    if (castRow) castRow.hidden = true;
     if (sheetStep) sheetStep.hidden = kind === 'npc';
     if (npcStep) npcStep.hidden = kind !== 'npc';
+    if (sheetSummary) sheetSummary.textContent = '버튼을 눌러 현재 시트를 가져오세요.';
+    populateMockLore();
+    updateModeNote();
     modalWrap.hidden = false;
     editor.hidden = false;
-    if (importName) importName.value = kind === 'npc' ? '이서연' : kind === 'persona' ? '김챗시' : '새 캐릭터';
+    if (importName) importName.value = kind === 'npc' ? '이서연' : kind === 'persona' ? '김챗시' : '김그남';
     if (fileSummary) fileSummary.textContent = '선택한 파일 없음 · .json';
-    if (importStatus) importStatus.textContent = '명령문을 복사한 뒤 JSON을 업로드하고 마지막 버튼으로 저장하세요.';
+    if (importStatus) importStatus.textContent = '순서대로 따라 누르면 가상 JSON 파일이 생성·저장됩니다.';
     setTimeout(() => {
       tutorialEngine.start({
         id: `char-add-${kind}`,
         title: `${label} 추가 따라하기`,
         steps: [
           { selector: kind === 'npc' ? '#sr-character-npc-template' : '#sr-character-read-sheet', hint: kind === 'npc' ? 'NPC 서식을 복사하세요.' : '먼저 현재 시트를 가져오세요.' },
-          { selector: '#sr-character-copy-prompt', hint: '분석 명령문을 복사해 AI에게 JSON을 받으세요.' },
-          { selector: '#sr-character-import-file-button', hint: '완성한 JSON 파일을 업로드하세요.' },
-          { selector: '#sr-character-import', hint: '마지막으로 저장·적용을 누르면 완료됩니다.' },
+          { selector: '.sr-character-lore-picker summary', hint: '연결할 로어북 엔트리를 열어 선택하세요.' },
+          { selector: '#sr-character-copy-prompt', hint: '명령문을 복사해 외부 AI(제미나이·클로드)에 넣고 JSON을 받으세요.' },
+          { selector: '#sr-character-import-file-button', hint: 'AI가 만들어준 완성 JSON 파일을 업로드하세요.' },
+          { selector: '#sr-character-import', hint: '마지막으로 저장·적용을 누르면 등록 완료됩니다.' },
         ],
       });
     }, 80);
